@@ -12,7 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import Feed from "./pages/Feed";
 import Competitions from "./pages/Competitions";
 import CompetitionDetail from "./pages/CompetitionDetail";
-import CreateTeam from "./pages/CreateTeam";
+import CreateTeam from "./pages/CreateTeamPage";
 import Profile from "./pages/Profile";
 
 // Styles

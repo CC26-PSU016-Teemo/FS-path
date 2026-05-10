@@ -78,7 +78,7 @@ export default function HeroSection({
         </div>
 
         {/* Actions */}
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-4 max-lg:justify-center max-sm:justify-around">
           <Link to="/team" 
           className="bg-indigo-500 hover:bg-indigo-600 transition text-white font-semibold px-8 py-4 rounded-2xl">
             ✓ Ikuti Kompetisi

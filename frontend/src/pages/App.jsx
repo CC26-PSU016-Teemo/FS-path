@@ -18,6 +18,7 @@ import CompetitionPage from './CompetitionPage'
 import ProfilePage from './Profile'
 import CreateTeamPage from './CreateTeamPage'
 import CompetitionDetailPage from './CompetitionDetailPage';
+import SignUpForm from '../components/SignUp/SignUpForm'
 
 // import ScrollTop from '../ScrollTop'
 
@@ -34,6 +35,7 @@ function App() {
         <Route path='/profile' element={<ProfilePage />} />
         <Route path='/team' element={<CreateTeamPage />} />
         <Route path='/competitions/:id' element={<CompetitionDetailPage />} />
+        <Route path='/signup' element={<SignUpForm />} />
 
         <Route path='/*' element={<NotFoundPage />} />
       </Routes>
