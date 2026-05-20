@@ -33,7 +33,7 @@ function PostHeader({ user, createdAt }) {
         {/* Name + Role + Time */}
         <div>
           <h3 className="font-semibold text-sm text-gray-800">
-            {user?.name || "Unknown"}
+            {user?.fullName || "Unknown"}
           </h3>
 
           <p className="text-xs text-gray-500">

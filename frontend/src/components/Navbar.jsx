@@ -61,7 +61,7 @@ function Navbar() {
             </div>
 
             <span className="text-sm font-medium text-gray-700 truncate max-w-[120px]">
-              {user?.name}
+              {user?.fulname}
             </span>
 
             <button
@@ -89,7 +89,7 @@ function Navbar() {
           ))}
 
           <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-sm text-gray-600">{user?.name}</span>
+            <span className="text-sm text-gray-600">{user?.fullName}</span>
 
             <button
               onClick={logout}

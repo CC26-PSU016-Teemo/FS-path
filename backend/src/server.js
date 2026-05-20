@@ -1,8 +1,11 @@
 import 'dotenv/config'
+import dotenv from 'dotenv'
 console.log(process.env.MONGODB_URI)
 
 import app from './app.js'
 import connectDB from './config/db.js'
+
+dotenv.config()
 
 const PORT = process.env.PORT || 5000
 

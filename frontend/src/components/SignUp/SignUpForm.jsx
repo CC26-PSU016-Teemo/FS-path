@@ -44,7 +44,7 @@ function SignUpForm() {
 
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.message || "Registration failed");
+      if (!res.ok) throw new Error(data.message || "Registration failed" );
 
       // Sukses — redirect atau simpan token
       console.log("Registered!", data);

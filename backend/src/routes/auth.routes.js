@@ -1,12 +1,21 @@
 import { Router } from 'express'
-import { registerUser } from '../controllers/auth.controller.js'
-
-const router = Router()
+import { registerUser, loginUser, getCurrentUser, addSkill, removeSkill, addExperience, updateBio, updateProfile, updateProfilePicture } from '../controllers/auth.controller.js'
+import { authMiddleware } from '../middleware/auth.middleware.js'
+import { upload } from "../middleware/upload.middleware.js"
+const router = Router();
 
 // Daftar route autentikasi di sini
-router.post('/register', registerUser)
+router.post('/register', registerUser);
+router.post('/login', loginUser);
+router.get("/me", authMiddleware, getCurrentUser);
+router.post("/skills", authMiddleware, addSkill);
+router.delete("/skills", authMiddleware, removeSkill);
+router.post("/experiences", authMiddleware, addExperience);
+router.patch("/bio", authMiddleware, updateBio);
+router.patch("/profile", authMiddleware, updateProfile)
+router.patch("/profile-picture", authMiddleware, upload.single("avatar"), updateProfilePicture)
 
-export default router
+export default router;
 
 
 

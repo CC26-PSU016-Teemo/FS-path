@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-function PasswordInput({ label, placeholder }) {
+function PasswordInput({ label, placeholder, value, onChange }) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -14,6 +14,8 @@ function PasswordInput({ label, placeholder }) {
         <input
           type={showPassword ? "text" : "password"}
           placeholder={placeholder}
+          value={value}
+          onChange={onChange}
           className="w-full border border-gray-300 rounded-xl px-4 py-3 pr-12 outline-none focus:ring-2 focus:ring-purple-400"
         />
 

@@ -1,40 +1,56 @@
 export default function ExperienceCard({
-  role = "Senior UI/UX Designer",
-  company = "TechCorp Indonesia",
-  period = "Jan 2023 - Sekarang",
-  description = "Memimpin tim desain dalam pengembangan produk digital dan meningkatkan user experience.",
+  role,
+  company,
+  startDate,
+  endDate,
+  description,
 }) {
+
+  const formattedPeriod =
+    `${new Date(startDate)
+      .toLocaleDateString(
+        "id-ID",
+        {
+          month: "short",
+          year: "numeric",
+        }
+      )} - ${
+        endDate
+          ? new Date(endDate)
+              .toLocaleDateString(
+                "id-ID",
+                {
+                  month: "short",
+                  year: "numeric",
+                }
+              )
+          : "Present"
+      }`;
+
   return (
-    <div className="flex gap-4">
-      
-      {/* Timeline (dot + line) */}
-      <div className="flex flex-col items-center">
-        <div className="w-3 h-3 bg-blue-500 rounded-full" />
-        <div className="w-px flex-1 bg-gray-200 mt-1" />
-      </div>
 
-      {/* Content */}
-      <div className="pb-6">
-        {/* Role */}
-        <h3 className="text-sm font-semibold text-gray-800">
-          {role}
-        </h3>
+    <div className="relative pl-6 pb-8 border-l border-gray-200">
 
-        {/* Company */}
-        <p className="text-xs text-blue-500 font-medium mt-1">
-          {company}
-        </p>
+      {/* Dot */}
+      <div className="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-blue-500" />
 
-        {/* Period */}
-        <p className="text-xs text-gray-400 mt-1">
-          {period}
-        </p>
+      <h3 className="font-semibold text-gray-800">
+        {role}
+      </h3>
 
-        {/* Description */}
-        <p className="text-xs text-gray-500 mt-2 leading-relaxed">
-          {description}
-        </p>
-      </div>
+      <p className="text-sm text-gray-500">
+        {company}
+      </p>
+
+      <p className="text-xs text-gray-400 mt-1">
+        {formattedPeriod}
+      </p>
+
+      <p className="text-sm text-gray-600 mt-3 leading-relaxed">
+        {description}
+      </p>
+
     </div>
+
   );
 }

@@ -14,7 +14,7 @@ function CreatePost({ onCreate }) {
       id: Date.now(),
       text,
       user: {
-        name: user?.name || "John Doe",
+        name: user?.fullName || "John Doe",
         role: user?.role || "Frontend Developer",
       },
       likes: 0,

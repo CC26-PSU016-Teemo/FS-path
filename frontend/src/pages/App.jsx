@@ -1,9 +1,3 @@
-// import { useState } from 'react'
-// import CTASection from '../components/CTASection'
-// import Navbar from '../components/navbarLandingPage'
-// import HeroSection from '../components/heroSectionLandingPage'
-// import FeatureHighlightSection from '../components/FeatureHighlightSection'
-// import Footer from '../components/FooterLandingPage'
 import './App.css'
 import './index.css'
 
@@ -19,6 +13,8 @@ import ProfilePage from './Profile'
 import CreateTeamPage from './CreateTeamPage'
 import CompetitionDetailPage from './CompetitionDetailPage';
 import SignUpForm from '../components/SignUp/SignUpForm'
+import CreateCompetitionPage from './CreateCompetitionPage'
+import ProtectedRoute from '../ProtectedRoute'
 
 // import ScrollTop from '../ScrollTop'
 
@@ -27,18 +23,48 @@ function App() {
 
   return (
     <Routes>
-        <Route path='/' element={<LandingPage />} />
-        <Route path='/login' element={<LoginPage />} />
-        <Route path='/dashboard' element={<DashboardPage />} />
-        <Route path='/feed' element={<FeedPage />} />
-        <Route path='/competitions' element={<CompetitionPage />} />
-        <Route path='/profile' element={<ProfilePage />} />
-        <Route path='/team' element={<CreateTeamPage />} />
-        <Route path='/competitions/:id' element={<CompetitionDetailPage />} />
-        <Route path='/signup' element={<SignUpForm />} />
-
-        <Route path='/*' element={<NotFoundPage />} />
-      </Routes>
+      <Route path='/'
+        element={
+          <LandingPage />} />
+      <Route path='/login' element={<LoginPage />} />
+      <Route path='/dashboard' element={
+        <ProtectedRoute>
+          <DashboardPage />
+        </ProtectedRoute>
+      } />
+      <Route path='/feed' element={
+        <ProtectedRoute>
+          <FeedPage />
+        </ProtectedRoute>
+      } />
+      <Route path='/competitions' element={
+        <ProtectedRoute>
+          <CompetitionPage />
+        </ProtectedRoute>
+      } />
+      <Route path='/profile' element={
+        <ProtectedRoute>
+          <ProfilePage />
+        </ProtectedRoute>
+      } />
+      <Route path='/team' element={
+        <ProtectedRoute>
+          <CreateTeamPage />
+        </ProtectedRoute>
+      } />
+      <Route path='/competitions/:id' element={
+        <ProtectedRoute>
+          <CompetitionDetailPage />
+        </ProtectedRoute>
+      } />
+      <Route path='/signup' element={<SignUpForm />} />
+      <Route path='/create-competition' element={
+        <ProtectedRoute>
+          <CreateCompetitionPage />
+        </ProtectedRoute>}
+      />
+      <Route path='/*' element={<NotFoundPage />} />
+    </Routes>
   )
 }
 

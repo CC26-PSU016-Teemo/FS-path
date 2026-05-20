@@ -56,7 +56,7 @@ export default function Navbar() {
 
                     <div className="flex items-center gap-3">
                         <div className="text-right hidden sm:block">
-                            <p className="text-xs font-bold text-black leading-none mb-1">{user?.name}</p>
+                            <p className="text-xs font-bold text-black leading-none mb-1">{user?.fullName}</p>
                             <p className="text-[10px] text-slate-500 uppercase tracking-widest font-medium">Competitor</p>
                         </div>
                         <button onClick={handleLogout} className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors" title="Logout">

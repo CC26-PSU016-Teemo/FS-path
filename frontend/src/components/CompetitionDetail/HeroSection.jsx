@@ -1,4 +1,4 @@
-import { Users, Wallet, Calendar } from "lucide-react";
+import { Users, HandCoins, Calendar, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function HeroSection({
@@ -7,8 +7,9 @@ export default function HeroSection({
   title,
   description,
   participants,
-  price,
+  registrationFee,
   deadline,
+  organizerName,
 }) {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
@@ -54,13 +55,13 @@ export default function HeroSection({
 
           {/* Prize */}
           <div className="flex flex-col items-center text-center">
-            <Wallet
+            <HandCoins
               className="text-indigo-500 mb-2"
               size={22}
             />
 
             <p className="text-slate-700 font-medium">
-              {price}
+              {registrationFee}
             </p>
           </div>
 
@@ -73,6 +74,16 @@ export default function HeroSection({
 
             <p className="text-slate-700 font-medium">
               {deadline}
+            </p>
+          </div>
+          <div className="flex flex-col items-center text-center">
+            <Building2
+              className="text-indigo-500 mb-2"
+              size={22}
+            />
+
+            <p className="text-slate-700 font-medium">
+              {organizerName}
             </p>
           </div>
         </div>

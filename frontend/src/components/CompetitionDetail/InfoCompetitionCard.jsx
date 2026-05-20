@@ -1,127 +1,170 @@
 import {
-  Info,
-  CalendarDays,
-  Users,
-  Trophy,
+  Globe,
+  Mail,
+  Phone,
 } from "lucide-react";
 
+const InstagramIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" 
+       stroke="currentColor" strokeWidth="2">
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+    <circle cx="17.5" cy="6.5" r="1.5"></circle>
+  </svg>
+);
+
 export default function InfoCompetitionCard({
-  category,
-  startDate,
-  participants,
-  price,
+  organizerLogo,
+  organizerName,
+  organizerDescription,
+  organizerWebsite,
+  organizerInstagram,
+  organizerEmail,
+  organizerWhatsapp,
 }) {
+
   return (
-    <section className="bg-white rounded-3xl p-6 shadow-sm">
+
+    <section
+      className="
+        bg-white rounded-3xl
+        p-6 shadow-sm
+      "
+    >
+
       {/* Header */}
-      <div className="flex items-center justify-center gap-3 mb-8">
-        <Info
-          className="text-indigo-500"
-          size={24}
+      <div className="text-center mb-6">
+
+        <img
+          src={organizerLogo}
+          alt={organizerName}
+          className="
+            w-24 h-24
+            rounded-3xl
+            object-cover
+            mx-auto mb-4
+            border border-slate-200
+          "
         />
 
-        <h2 className="text-2xl font-bold text-indigo-950">
-          Informasi
+        <h2
+          className="
+            text-2xl font-bold
+            text-indigo-950
+            mb-2
+          "
+        >
+          {organizerName}
         </h2>
+
+        <p
+          className="
+            text-sm text-slate-500
+            leading-relaxed
+          "
+        >
+          {organizerDescription}
+        </p>
+
       </div>
 
-      {/* Content */}
-      <div className="space-y-7">
-        {/* Category */}
-        <div className="text-center">
-          <p className="text-sm text-slate-500 mb-2">
-            Kategori
-          </p>
+      {/* Links */}
+      <div className="space-y-3">
 
-          <h3 className="text-xl font-bold text-indigo-950 leading-snug">
-            {category}
-          </h3>
-        </div>
+        <a
+          href={organizerWebsite}
+          target="_blank"
+          className="
+            flex items-center gap-3
+            rounded-2xl
+            border border-slate-100
+            px-4 py-3
+            hover:bg-slate-50
+            transition
+          "
+        >
 
-        {/* Start Date */}
-        <div className="flex items-start gap-4">
-          <div
-            className="
-              w-11 h-11
-              rounded-2xl
-              bg-indigo-50
-              flex items-center justify-center
-              shrink-0
-            "
-          >
-            <CalendarDays
-              className="text-indigo-500"
-              size={20}
-            />
-          </div>
+          <Globe
+            className="text-indigo-500"
+            size={18}
+          />
 
-          <div>
-            <p className="text-sm text-slate-500">
-              Dimulai
-            </p>
+          <span className="text-sm font-medium text-slate-700">
+            Website
+          </span>
 
-            <h3 className="font-bold text-indigo-950">
-              {startDate}
-            </h3>
-          </div>
-        </div>
+        </a>
 
-        {/* Participants */}
-        <div className="flex items-start gap-4">
-          <div
-            className="
-              w-11 h-11
-              rounded-2xl
-              bg-cyan-50
-              flex items-center justify-center
-              shrink-0
-            "
-          >
-            <Users
-              className="text-cyan-500"
-              size={20}
-            />
-          </div>
+        <a
+          href={`https://instagram.com/${organizerInstagram?.replace("@", "")}`}
+          target="_blank"
+          className="
+            flex items-center gap-3
+            rounded-2xl
+            border border-slate-100
+            px-4 py-3
+            hover:bg-slate-50
+            transition
+          "
+        >
 
-          <div>
-            <p className="text-sm text-slate-500">
-              Total Peserta
-            </p>
+          <InstagramIcon />
 
-            <h3 className="font-bold text-indigo-950">
-              {participants}
-            </h3>
-          </div>
-        </div>
+          <span className="text-sm font-medium text-slate-700">
+            {organizerInstagram}
+          </span>
 
-        {/* Prize */}
-        <div className="flex items-start gap-4">
-          <div
-            className="
-              w-11 h-11
-              rounded-2xl
-              bg-amber-50
-              flex items-center justify-center
-              shrink-0
-            "
-          >
-            <Trophy
-              className="text-amber-500"
-              size={20}
-            />
-          </div>
+        </a>
 
-          <div>
-            <p className="text-sm text-slate-500">
-              Total Hadiah
-            </p>
+        <a
+          href={`mailto:${organizerEmail}`}
+          className="
+            flex items-center gap-3
+            rounded-2xl
+            border border-slate-100
+            px-4 py-3
+            hover:bg-slate-50
+            transition
+          "
+        >
 
-            <h3 className="font-bold text-indigo-950">
-              {price}
-            </h3>
-          </div>
-        </div>
+          <Mail
+            className="text-sky-500"
+            size={18}
+          />
+
+          <span className="text-sm font-medium text-slate-700">
+            {organizerEmail}
+          </span>
+
+        </a>
+
+        <a
+          href={`https://wa.me/${organizerWhatsapp}`}
+          target="_blank"
+          className="
+            flex items-center gap-3
+            rounded-2xl
+            border border-slate-100
+            px-4 py-3
+            hover:bg-slate-50
+            transition
+          "
+        >
+
+          <Phone
+            className="text-green-500"
+            size={18}
+          />
+
+          <span className="text-sm font-medium text-slate-700">
+            {organizerWhatsapp}
+          </span>
+
+        </a>
+
       </div>
+
     </section>
   );
 }
