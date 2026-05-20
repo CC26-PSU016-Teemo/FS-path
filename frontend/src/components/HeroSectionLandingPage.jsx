@@ -11,7 +11,7 @@ import { Link } from "react-router-dom";
 
 function HeroSection() {
   // const navigate = useNavigate();
-  
+
   const features = [
     { title: "Professional Network", icon: Network },
     { title: "Competitions", icon: Trophy },
@@ -22,7 +22,7 @@ function HeroSection() {
   ];
 
   return (
-    <section className="bg-gray-50 py-20 px-6 text-center">
+    <section className="bg-gray-50 py-28 px-6 text-center h-screen">
       {/* Heading */}
       <h1 className="text-4xl md:text-6xl font-extrabold leading-tight">
         <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
@@ -41,8 +41,8 @@ function HeroSection() {
 
       {/* CTA Button */}
       <div className="mt-8">
-        <Link to="/login" 
-        className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-3 rounded-full font-semibold shadow-md hover:opacity-90 transition">
+        <Link to="/login"
+          className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-3 rounded-full font-semibold shadow-md hover:opacity-90 transition">
           Mulai Sekarang →
         </Link>
       </div>

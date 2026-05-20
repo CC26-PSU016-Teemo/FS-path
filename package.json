@@ -17,5 +17,8 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "mongoose": "^8.24.0"
   }
 }

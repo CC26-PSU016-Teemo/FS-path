@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './pages/index.css'
 import App from './pages/App.jsx'
+import { AuthProvider } from './context/AuthContext'
 
 // Lazy-init Locator runtime when user presses the Option/Alt key.
 // This avoids adding the locator UI to every page load and mirrors
@@ -29,13 +30,16 @@ try {
   }
   window.addEventListener('keydown', handleAlt)
 } catch (err) {
+  console.warn('Locator runtime not supported in this environment:', err)
   // ignore in non-browser environments
 }
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )
