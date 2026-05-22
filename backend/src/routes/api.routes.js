@@ -1,10 +1,14 @@
 import { Router } from 'express'
 import authRoutes from './auth.routes.js'
 import competitionRoutes from './competition.routes.js'
+import feed from './feed.routes.js'
+import team from './team.routes.js'
 const router = Router()
 
-router.use('/auth', authRoutes)
-router.use('/competitions', competitionRoutes)
+router.use('/auth', authRoutes);
+router.use('/competitions', competitionRoutes);
+router.use('/feed', feed)
+router.use('/team', team)
 
 /**
  * GET /api/ping

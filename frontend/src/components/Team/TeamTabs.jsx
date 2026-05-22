@@ -13,13 +13,13 @@ const tabs = [
     key: "explore",
     label: "Jelajahi Tim",
     icon: Search,
-    count: getTeams().length,
+    count: getTeams,
   },
   {
     key: "invite",
     label: "Undangan",
     icon: Heart,
-    count: getInvites().length,
+    count: getInvites,
   },
 ];
 
@@ -52,7 +52,7 @@ export default function TeamTabs({ onChange }) {
 
               {tab.label}
 
-              {tab.count !== undefined && (
+              {/* {tab.count !== undefined && (
                 <span
                   className={`
                     text-xs px-2 py-0.5 rounded-full
@@ -64,7 +64,7 @@ export default function TeamTabs({ onChange }) {
                 >
                   {tab.count}
                 </span>
-              )}
+              )} */}
             </button>
           );
         })}

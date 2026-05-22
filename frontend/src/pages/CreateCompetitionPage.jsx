@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Toast from "../components/Create Competitions/Ui Create Competitions/Toast";
 import buildCompetitionFormData from "../utils/buildCompetitionFormData";
+import Navbar from "../components/Navbar";
 
 // SECTIONS
 import BasicInfoSection from "../components/Create Competitions/BasicInfoSection";
@@ -132,6 +133,7 @@ export default function CreateCompetitionPage() {
 
   return (
     <>
+    <Navbar/>
       <Toast
         message={toast.message}
         type={toast.type}

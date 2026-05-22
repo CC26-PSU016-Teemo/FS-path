@@ -7,13 +7,13 @@ const router = Router();
 // Daftar route autentikasi di sini
 router.post('/register', registerUser);
 router.post('/login', loginUser);
-router.get("/me", authMiddleware, getCurrentUser);
+router.post("/experiences", authMiddleware, addExperience);
 router.post("/skills", authMiddleware, addSkill);
 router.delete("/skills", authMiddleware, removeSkill);
-router.post("/experiences", authMiddleware, addExperience);
 router.patch("/bio", authMiddleware, updateBio);
 router.patch("/profile", authMiddleware, updateProfile)
 router.patch("/profile-picture", authMiddleware, upload.single("avatar"), updateProfilePicture)
+router.get("/me", authMiddleware, getCurrentUser);
 
 export default router;
 

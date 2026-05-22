@@ -1,5 +1,7 @@
 import { Users, HandCoins, Calendar, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
+
 
 export default function HeroSection({
   image,
@@ -11,6 +13,7 @@ export default function HeroSection({
   deadline,
   organizerName,
 }) {
+  const { id } = useParams();
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
       {/* Left Image */}
@@ -42,7 +45,7 @@ export default function HeroSection({
         {/* Stats */}
         <div className="flex flex-wrap gap-8 sm:gap-10 border-b border-slate-200 pb-8 mb-8">
           {/* Participants */}
-          <div className="flex flex-col items-center text-center">
+          {/* <div className="flex flex-col items-center text-center">
             <Users
               className="text-indigo-500 mb-2"
               size={22}
@@ -51,7 +54,7 @@ export default function HeroSection({
             <p className="text-slate-700 font-medium">
               {participants}
             </p>
-          </div>
+          </div> */}
 
           {/* Prize */}
           <div className="flex flex-col items-center text-center">
@@ -90,8 +93,8 @@ export default function HeroSection({
 
         {/* Actions */}
         <div className="flex flex-wrap gap-4 max-lg:justify-center max-sm:justify-around">
-          <Link to="/team" 
-          className="bg-indigo-500 hover:bg-indigo-600 transition text-white font-semibold px-8 py-4 rounded-2xl">
+          <Link to={`/team/${id}`}
+            className="bg-indigo-500 hover:bg-indigo-600 transition text-white font-semibold px-8 py-4 rounded-2xl">
             ✓ Ikuti Kompetisi
           </Link>
 
