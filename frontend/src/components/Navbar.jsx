@@ -11,6 +11,7 @@ import {
 
 import {
   useState,
+  useEffect
 } from "react";
 
 import {
@@ -35,6 +36,9 @@ function Navbar() {
     setShowNotifications
   ] = useState(false);
 
+  const [requests, setRequests] =
+    useState([]);
+
   const menu = [
     { name: "Dashboard", path: "/dashboard", },
     { name: "Feed", path: "/feed", },
@@ -42,40 +46,47 @@ function Navbar() {
     { name: "Profile", path: "/profile", },
   ];
 
-  // Dummy Notifications
-  const notifications = [
+  useEffect(() => {
 
-    {
-      id: 1,
+    const fetchRequests =
+      async () => {
 
-      title:
-        "New competition available",
+        try {
 
-      description:
-        "UI/UX Design Challenge 2026 is now open.",
+          const token =
+            localStorage.getItem(
+              "token"
+            );
 
-      time:
-        "2 minutes ago",
+          const response =
+            await fetch(
+              "http://localhost:5000/api/team-request/my",
+              {
+                headers: {
+                  Authorization:
+                    `Bearer ${token}`,
+                },
+              }
+            );
 
-      unread: true,
-    },
+          const data =
+            await response.json();
 
-    {
-      id: 2,
+          setRequests(
+            data.requests || []
+          );
 
-      title:
-        "Someone liked your post",
+        } catch (error) {
 
-      description:
-        "John liked your latest feed post.",
+          console.log(error);
 
-      time:
-        "1 hour ago",
+        }
 
-      unread: false,
-    },
+      };
 
-  ];
+    fetchRequests();
+
+  }, []);
 
   return (
 
@@ -162,9 +173,10 @@ function Navbar() {
               {showNotifications && (
 
                 <NotificationSection
-                  notifications={ notifications } 
-                  onClose={() => setShowNotifications(false)}
-                />
+                  requests={requests}
+                  onClose={() =>
+                    setShowNotifications(false)}
+                    />
 
               )}
 
