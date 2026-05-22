@@ -3,7 +3,7 @@ import TeamTabs from "../components/team/TeamTabs";
 import CreateTeamForm from "../components/team/CreateTeamForm";
 import TeamListSection from "../components/team/TeamListSection";
 import Navbar from "../components/Navbar";
-import { getTeams } from "../utils/teams";
+// import { getTeams } from "../utils/teams";
 import InviteListSection from "../components/Team/InviteListCard";
 import { getInvites } from "../utils/inviteTeam";
 
@@ -27,7 +27,7 @@ export default function TeamPage() {
         <div className="mt-6">
           {/* 🔥 conditional render */}
           {tab === "create" && <CreateTeamForm />}
-          {tab === "explore" && <TeamListSection teams={getTeams()}/>}
+          {tab === "explore" && <TeamListSection />}
           {tab === "invite" && <InviteListSection invites={getInvites()} />}
         </div>
       </div>

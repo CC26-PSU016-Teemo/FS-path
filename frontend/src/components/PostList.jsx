@@ -24,7 +24,7 @@ function PostList({ posts = [], loading = false }) {
     <section>
       <div className="space-y-6">
         {posts.map((post) => (
-          <PostCard key={post.id} {...post} />
+          <PostCard key={post._id} {...post} />
         ))}
       </div>
     </section>

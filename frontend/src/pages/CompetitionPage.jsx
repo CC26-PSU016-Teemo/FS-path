@@ -113,9 +113,9 @@ function CompetitionPage() {
         <HeroSection
           searchValue={search}
           onSearchChange={setSearch}
-          onCreateTeam={() =>
-            alert("Buat Tim diklik!")
-          }
+          // onCreateTeam={() =>
+          //   alert("Buat Tim diklik!")
+          // }
         />
 
         <main className="max-w-7xl mx-auto px-6 py-10">

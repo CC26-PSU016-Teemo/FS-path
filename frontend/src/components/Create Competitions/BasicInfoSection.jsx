@@ -59,14 +59,14 @@ export default function BasicInfoSection({ formData, setFormData, }) {
             required
           />
 
-          <TagInput
+          {/* <TagInput
             label="Tags"
             tags={formData.tags}
             setTags={(tags) =>
               handleChange("tags", tags)
             }
             placeholder="Tambah tag"
-          />
+          /> */}
         </div>
 
         {/* RIGHT SIDE */}

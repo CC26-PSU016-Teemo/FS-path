@@ -30,14 +30,8 @@ router.post(
   createCompetition
 )
 
-router.get(
-  "/",
-  getCompetitions
-)
+router.get("/", getCompetitions)
 
-router.get(
-  "/:id",
-  getCompetitionById
-)
+router.get("/:id", getCompetitionById)
 
 export default router

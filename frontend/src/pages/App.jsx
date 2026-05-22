@@ -47,7 +47,7 @@ function App() {
           <ProfilePage />
         </ProtectedRoute>
       } />
-      <Route path='/team' element={
+      <Route path='/team/:id' element={
         <ProtectedRoute>
           <CreateTeamPage />
         </ProtectedRoute>

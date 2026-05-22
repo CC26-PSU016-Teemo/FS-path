@@ -182,3 +182,4 @@ export const deleteCompetition = async (req, res) => {
     })
   }
 }
+
