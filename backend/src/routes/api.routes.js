@@ -3,12 +3,14 @@ import authRoutes from './auth.routes.js'
 import competitionRoutes from './competition.routes.js'
 import feed from './feed.routes.js'
 import team from './team.routes.js'
+import teamRequest from './teamRequest.routes.js'
 const router = Router()
 
 router.use('/auth', authRoutes);
 router.use('/competitions', competitionRoutes);
-router.use('/feed', feed)
-router.use('/team', team)
+router.use('/feed', feed);
+router.use('/team', team);
+router.use('/team-request', teamRequest);
 
 /**
  * GET /api/ping

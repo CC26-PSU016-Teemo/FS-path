@@ -6,9 +6,13 @@ import NotificationFooter
 
 export default function NotificationSection({
 
-  notifications = [],
+  requests = [],
 
   onClose,
+
+  onAccept,
+
+  onReject,
 
 }) {
 
@@ -40,16 +44,25 @@ export default function NotificationSection({
       {/* Notifications */}
       <div className="max-h-[400px] overflow-y-auto">
 
-        {notifications.length > 0 ? (
+        {requests.length > 0 ? (
 
-          notifications.map(
-            (notification) => (
+          requests.map(
+            (request) => (
 
               <NotificationItem
                 key={
-                  notification.id
+                  request._id
                 }
-                {...notification}
+
+                request={request}
+
+                onAccept={
+                  onAccept
+                }
+
+                onReject={
+                  onReject
+                }
               />
 
             )
@@ -59,7 +72,7 @@ export default function NotificationSection({
 
           <div className="p-6 text-center text-sm text-gray-500">
 
-            No notifications
+            Belum ada Notfikasi
 
           </div>
 

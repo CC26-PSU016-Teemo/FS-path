@@ -25,9 +25,9 @@ export default function TeamCard({
 
         const response =
           await fetch(
-            `http://localhost:5000/api/team/join/${team._id}`,
+            `http://localhost:5000/api/team-request/${team._id}`,
             {
-              method: "PATCH",
+              method: "POST",
 
               headers: {
                 Authorization:
@@ -50,7 +50,7 @@ export default function TeamCard({
         }
 
         alert(
-          "Berhasil bergabung ke tim!"
+          "Permintaan bergabung berhasil dikirim!"
         );
 
         window.location.reload();
