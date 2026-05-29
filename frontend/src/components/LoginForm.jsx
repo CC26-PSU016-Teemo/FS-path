@@ -10,7 +10,7 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [dataUser, setDataUser] =  useState(null);
+  const [dataUser, setDataUser] = useState(null);
 
 
   const handleSubmit = async (e) => {
@@ -35,7 +35,7 @@ function LoginForm() {
       );
 
       const data = await response.json();
-      
+
       setDataUser(data);
       console.log(data);
 
@@ -47,12 +47,24 @@ function LoginForm() {
 
       // simpan token
       localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
 
       // simpan user ke auth context
       login(data.user);
 
       // pindah halaman
-      navigate("/dashboard");
+      if (
+        data.user.systemRole === 'admin'
+      ) {
+
+        navigate('/admin')
+
+      } else {
+
+        navigate('/dashboard')
+
+      }
 
     } catch (error) {
       console.log(error);
@@ -63,10 +75,10 @@ function LoginForm() {
   return (
     <div>
       {dataUser?.message && (
-      <div   className="flex items-center gap-2 bg-red-100 border border-red-300 text-red-700 rounded-xl px-4 py-3 mb-4"
-  role="alert">
-        <span>{dataUser?.message}</span>
-      </div>
+        <div className="flex items-center gap-2 bg-red-100 border border-red-300 text-red-700 rounded-xl px-4 py-3 mb-4"
+          role="alert">
+          <span>{dataUser?.message}</span>
+        </div>
       )}
       <form onSubmit={handleSubmit} className="space-y-5">
         <InputField

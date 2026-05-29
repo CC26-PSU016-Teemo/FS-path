@@ -67,6 +67,12 @@ const competitionSchema = new mongoose.Schema({
     required: true,
   },
 
+  status: {
+    type: String,
+    enum: ['pending', 'accepted', 'rejected'],
+    default: 'pending',
+  },
+
   prizeDetails: {
     type: String,
   },
@@ -126,7 +132,7 @@ const competitionSchema = new mongoose.Schema({
   },
 
   faqs: [faqSchema],
-  
+
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

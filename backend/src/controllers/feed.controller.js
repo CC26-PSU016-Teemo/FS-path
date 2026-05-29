@@ -135,13 +135,13 @@ export const getMyFeeds =
         await Feed.find({
           user: req.user.id,
         })
-        .populate(
-          "user",
-          "fullName username profilePicture"
-        )
-        .sort({
-          createdAt: -1,
-        });
+          .populate(
+            "user",
+            "fullName username profilePicture"
+          )
+          .sort({
+            createdAt: -1,
+          });
 
       res.status(200).json({
         feeds,
@@ -307,6 +307,63 @@ export const deleteFeed =
 
         message:
           "Feed deleted",
+
+      });
+
+    } catch (error) {
+
+      console.log(error);
+
+      res.status(500).json({
+
+        error:
+          error.message,
+
+      });
+
+    }
+
+  };
+
+// =========================
+// Admin Delete Feed
+// =========================
+
+export const adminDeleteFeed =
+  async (req, res) => {
+
+    try {
+
+      const feed =
+        await Feed.findById(
+          req.params.id
+        );
+
+      // =========================
+      // Check Feed Exists
+      // =========================
+
+      if (!feed) {
+
+        return res.status(404).json({
+
+          message:
+            "Feed not found",
+
+        });
+
+      }
+
+      // =========================
+      // Delete Feed
+      // =========================
+
+      await feed.deleteOne();
+
+      res.status(200).json({
+
+        message:
+          "Feed deleted by admin",
 
       });
 

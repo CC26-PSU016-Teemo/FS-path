@@ -1,13 +1,13 @@
 import React, { useState } from 'react'
-import Sidebar from '../components/Sidebar'
-import Header from '../components/Header'
-import DashboardOverview from '../components/DashboardOverview'
-import UserManagement from '../components/UserManagement'
-import EventManagement from '../components/EventManagement'
-import TeamManagement from '../components/TeamManagement'
-import FeedModeration from '../components/FeedModeration'
+import Sidebar from '../components/Admin/Sidebar'
+import Header from '../components/Admin/Header'
+import DashboardOverview from '../components/Admin/DashboardOverview'
+import UserManagement from '../components/Admin/UserManagement'
+import EventManagement from '../components/Admin/EventManagement'
+import TeamManagement from '../components/Admin/TeamManagement'
+import FeedModeration from '../components/Admin/FeedModeration'
 
-function MainDashboard({ adminUser, onLogout }) {
+function AdminDashboard({ adminUser, onLogout }) {
   const [activeTab, setActiveTab] = useState('overview')
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
 
@@ -46,7 +46,7 @@ function MainDashboard({ adminUser, onLogout }) {
   }
 
   return (
-    <div className="admin-layout">
+    <div className="admin-app">
       {/* Responsive Left Sidebar */}
       <Sidebar 
         activeTab={activeTab} 
@@ -74,4 +74,4 @@ function MainDashboard({ adminUser, onLogout }) {
   )
 }
 
-export default MainDashboard
+export default AdminDashboard

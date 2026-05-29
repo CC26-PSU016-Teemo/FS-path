@@ -39,6 +39,17 @@ const userSchema = new mongoose.Schema({
     type: String,
   },
 
+  systemRole: {
+    type: String,
+    enum: ['user', 'admin'],
+    default: 'user',
+  },
+
+  isDeleted: {
+    type: Boolean,
+    default: false,
+  },
+
   skills: [{
     type: String,
   }],

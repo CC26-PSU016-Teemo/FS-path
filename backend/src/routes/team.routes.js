@@ -4,11 +4,15 @@ import {
   createTeam,
   getTeamsByCompetition,
   joinTeam,
+  getAllTeams,
+  deleteTeam,
 } from "../controllers/team.controller.js";
 
 import {
   authMiddleware,
 } from "../middleware/auth.middleware.js";
+
+import { adminOnly } from "../middleware/admin.middleware.js";
 
 const router =
   Router();
@@ -37,5 +41,26 @@ router.patch(
   authMiddleware,
   joinTeam
 );
+
+// =========================
+// Get All Teams
+// =========================
+
+router.get(
+  "/",
+  getAllTeams
+);
+
+// =========================
+// Delete Team
+// =========================
+
+router.delete(
+  "/:id",
+  authMiddleware,
+  adminOnly,
+  deleteTeam
+);
+
 
 export default router;

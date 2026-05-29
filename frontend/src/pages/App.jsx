@@ -1,5 +1,6 @@
-import './App.css'
-import './index.css'
+// import './App.css'
+import '../styles/index.css'
+import '../styles/admin.css'
 
 import { Route, Routes } from 'react-router-dom'
 
@@ -14,7 +15,10 @@ import CreateTeamPage from './CreateTeamPage'
 import CompetitionDetailPage from './CompetitionDetailPage';
 import SignUpForm from '../components/SignUp/SignUpForm'
 import CreateCompetitionPage from './CreateCompetitionPage'
+import AdminDashboard from './AdminDashboard';
+
 import ProtectedRoute from '../ProtectedRoute'
+import AdminProtectedRoute from '../AdminProtectedRoute'
 
 // import ScrollTop from '../ScrollTop'
 
@@ -27,6 +31,11 @@ function App() {
         element={
           <LandingPage />} />
       <Route path='/login' element={<LoginPage />} />
+      <Route path='/admin' element={
+        <AdminProtectedRoute>
+          <AdminDashboard />
+        </AdminProtectedRoute>
+      } />
       <Route path='/dashboard' element={
         <ProtectedRoute>
           <DashboardPage />

@@ -146,6 +146,96 @@ export const getTeamsByCompetition =
   };
 
 // =========================
+// Delete Team
+// =========================
+
+export const deleteTeam =
+  async (req, res) => {
+
+
+    try {
+
+      await Team.findByIdAndDelete(
+        req.params.id
+      );
+
+      res.status(200).json({
+
+        message:
+          "Team berhasil dihapus",
+
+      });
+
+    } catch (error) {
+
+      console.log(error);
+
+      res.status(500).json({
+
+        error:
+          error.message,
+
+      });
+
+    }
+
+
+  };
+
+// =========================
+// Get All Team
+// =========================
+export const getAllTeams =
+  async (req, res) => {
+
+
+    try {
+
+      const teams =
+        await Team.find()
+
+          .populate(
+            "captain",
+            "fullName username profilePicture"
+          )
+
+          .populate(
+            "members",
+            "fullName username profilePicture"
+          )
+
+          .populate(
+            "competition",
+            "title"
+          )
+
+          .sort({
+            createdAt: -1,
+          });
+
+      res.status(200).json({
+
+        teams,
+
+      });
+
+    } catch (error) {
+
+      console.log(error);
+
+      res.status(500).json({
+
+        error:
+          error.message,
+
+      });
+
+    }
+
+
+  };
+
+// =========================
 // Join Team
 // =========================
 

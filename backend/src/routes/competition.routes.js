@@ -4,10 +4,15 @@ import {
   createCompetition,
   getCompetitions,
   getCompetitionById,
+  deleteCompetition,
+  acceptCompetition,
+  rejectCompetition,
+  getAllCompetitionsAdmin
 } from "../controllers/competition.controller.js"
 
 import { upload } from "../middleware/upload.middleware.js"
 import { authMiddleware } from "../middleware/auth.middleware.js"
+import { adminOnly } from "../middleware/admin.middleware.js"
 
 const router = Router()
 
@@ -15,7 +20,7 @@ router.post(
   "/",
 
   authMiddleware,
-  
+
   upload.fields([
     {
       name: "image",
@@ -32,6 +37,36 @@ router.post(
 
 router.get("/", getCompetitions)
 
+
+router.get(
+  "/admin/all",
+  authMiddleware,
+  adminOnly,
+  getAllCompetitionsAdmin
+)
+
 router.get("/:id", getCompetitionById)
+
+router.delete(
+  "/:id",
+  authMiddleware,
+  adminOnly,
+  deleteCompetition
+)
+
+router.patch(
+  "/accept/:id",
+  authMiddleware,
+  adminOnly,
+  acceptCompetition
+)
+
+router.patch(
+  "/reject/:id",
+  authMiddleware,
+  adminOnly,
+  rejectCompetition
+)
+
 
 export default router

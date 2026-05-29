@@ -83,6 +83,11 @@ export default function CreateCompetitionPage() {
         "http://localhost:5000/api/competitions",
         {
           method: "POST",
+
+          headers: {
+            Authorization:
+              `Bearer ${localStorage.getItem('token')}`,
+          },
           body: formDataToSend,
         }
       )
@@ -133,7 +138,7 @@ export default function CreateCompetitionPage() {
 
   return (
     <>
-    <Navbar/>
+      <Navbar />
       <Toast
         message={toast.message}
         type={toast.type}

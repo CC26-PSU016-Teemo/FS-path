@@ -1,53 +1,141 @@
-import React, { useState } from 'react'
-import { Search, UserCheck, ShieldAlert, UserX, UserPlus, Filter } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
 
-const initialUsers = [
-  { id: '1', fullName: 'Marcellinus Alfrits', username: 'marcel_dev', email: 'marcellinus@teemo.com', role: 'admin', location: 'Jakarta', skills: ['React', 'Node.js', 'MongoDB'], avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80' },
-  { id: '2', fullName: 'Marselino Adneldo', username: 'marsel_web', email: 'marselino@teemo.com', role: 'admin', location: 'Bandung', skills: ['Tailwind CSS', 'Vite', 'React Router'], avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80' },
-  { id: '3', fullName: 'Muhamad Fadhil Najib', username: 'fadhil_ai', email: 'fadhil@teemo.com', role: 'user', location: 'Yogyakarta', skills: ['Python', 'scikit-learn', 'TensorFlow'], avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80' },
-  { id: '4', fullName: 'Vincent Nuridzati', username: 'vincent_ai', email: 'vincent@teemo.com', role: 'user', location: 'Surabaya', skills: ['Data Pipelines', 'Machine Learning', 'Pandas'], avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80' },
-  { id: '5', fullName: 'Alma Wulan', username: 'alma_ds', email: 'alma@teemo.com', role: 'user', location: 'Semarang', skills: ['Data Exploration', 'SQL', 'Seaborn'], avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80' },
-  { id: '6', fullName: 'Cendikia Permata', username: 'cendi_ds', email: 'cendi@teemo.com', role: 'user', location: 'Malang', skills: ['Data Analytics', 'Matplotlib', 'Jupyter'], avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&auto=format&fit=crop&q=80' },
-  { id: '7', fullName: 'Raisa Pratama', username: 'raisa_design', email: 'raisa@design.com', role: 'user', location: 'Bali', skills: ['Figma', 'UI/UX Research', 'Wireframing'], avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80' }
-]
+import { Search, UserX, RotateCcw, Filter, } from 'lucide-react'
 
 function UserManagement() {
-  const [users, setUsers] = useState(initialUsers)
+  const [users, setUsers] = useState([])
+
   const [search, setSearch] = useState('')
-  const [roleFilter, setRoleFilter] = useState('all')
+
+  const [statusFilter, setStatusFilter] = useState('all')
+
+  useEffect(() => {
+
+    const loadUsers =
+      async () => {
+        try {
+          const response =
+            await fetch(
+              'http://localhost:5000/api/auth/admin/all',
+              {
+                headers: {
+                  Authorization:
+                    `Bearer ${localStorage.getItem('token')}`,
+                },
+              }
+            )
+          const data = await response.json()
+          setUsers(data.users)
+        } catch (error) {
+          console.log(error)
+        }
+      }
+    loadUsers()
+  }, [])
 
   // Live filter users
-  const filteredUsers = users.filter(user => {
-    const matchesSearch = 
-      user.fullName.toLowerCase().includes(search.toLowerCase()) ||
-      user.username.toLowerCase().includes(search.toLowerCase()) ||
-      user.email.toLowerCase().includes(search.toLowerCase()) ||
-      user.skills.some(skill => skill.toLowerCase().includes(search.toLowerCase()))
+  const filteredUsers =
+    users.filter((user) => {
 
-    const matchesRole = roleFilter === 'all' || user.role === roleFilter
+      const matchesSearch = user.fullName?.toLowerCase().includes(search.toLowerCase()) ||
+        user.username?.toLowerCase().includes(search.toLowerCase()) ||
+        user.email?.toLowerCase().includes(search.toLowerCase())
+      const matchesStatus = statusFilter === 'all' || (statusFilter === 'active' && !user.isDeleted) || (statusFilter === 'suspended' && user.isDeleted)
 
-    return matchesSearch && matchesRole
-  })
+      return (
+        matchesSearch &&
+        matchesStatus
+      )
 
-  // Promote / Demote handler
-  const handleToggleRole = (userId) => {
-    setUsers(users.map(user => {
-      if (user.id === userId) {
-        const newRole = user.role === 'admin' ? 'user' : 'admin'
-        alert(`Perubahan Role: ${user.fullName} sekarang menjadi ${newRole === 'admin' ? 'Admin' : 'Standard User'}`)
-        return { ...user, role: newRole }
-      }
-      return user
-    }))
-  }
+    })
 
   // Suspend/Delete handler
-  const handleSuspendUser = (userId, name) => {
-    if (window.confirm(`Apakah Anda yakin ingin menangguhkan (suspend) user "${name}"? Akses login mereka akan dinonaktifkan.`)) {
-      setUsers(users.filter(user => user.id !== userId))
-      alert(`User "${name}" berhasil ditangguhkan dari sistem.`)
+  const handleSuspendUser =
+    async (id, name) => {
+      const confirmSuspend =
+        window.confirm(
+          `Suspend user "${name}" ?`
+        )
+      if (!confirmSuspend) return
+
+      try {
+        const response =
+          await fetch(
+            `http://localhost:5000/api/auth/suspend/${id}`,
+            {
+              method: 'PATCH',
+
+              headers: {
+                Authorization:
+                  `Bearer ${localStorage.getItem('token')}`,
+              },
+
+            }
+          )
+        const data = await response.json()
+        alert(data.message)
+        setUsers(
+          users.map((user) => {
+            if (
+              user._id === id
+            ) {
+              return {
+                ...user,
+                isDeleted: true,
+              }
+            }
+            return user
+          })
+        )
+      } catch (error) {
+        console.log(error)
+      }
     }
-  }
+
+  // Restore Handler Akun
+  const handleRestoreUser =
+    async (id, name) => {
+
+      const confirmRestore =
+        window.confirm(
+          `Pulihkan user "${name}" ?`
+        )
+
+      if (!confirmRestore) return
+      try {
+
+        const response =
+          await fetch(
+            `http://localhost:5000/api/auth/restore/${id}`,
+            {
+              method: 'PATCH',
+
+              headers: {
+                Authorization:
+                  `Bearer ${localStorage.getItem('token')}`,
+              },
+
+            }
+          )
+        const data = await response.json()
+        alert(data.message)
+        setUsers(
+          users.map((user) => {
+            if (
+              user._id === id
+            ) {
+              return {
+                ...user,
+                isDeleted: false,
+              }
+            }
+            return user
+          })
+        )
+      } catch (error) {
+        console.log(error)
+      }
+    }
 
   return (
     <div className="glass-card purple-glow">
@@ -73,15 +161,27 @@ function UserManagement() {
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           <span style={{ display: 'flex', color: 'var(--text-secondary)' }}><Filter size={16} /></span>
-          <select 
+          <select
             className="form-select"
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            style={{ padding: '0.55rem 1.5rem 0.55rem 0.75rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-glass)', borderRadius: '12px', color: '#fff' }}
+            value={statusFilter}
+            onChange={(e) =>
+              setStatusFilter(e.target.value)
+            }
+            style={{
+              padding: '0.55rem 1.5rem 0.55rem 0.75rem',
+              background: 'var(--bg-secondary)',
+              border: '1px solid var(--border-glass)',
+              borderRadius: '12px',
+              color: '#fff'
+            }}
           >
-            <option value="all">Semua Role</option>
-            <option value="admin">Admin</option>
-            <option value="user">Standard User</option>
+
+            <option value="all"> Semua User </option>
+
+            <option value="active"> Active </option>
+
+            <option value="suspended"> Suspended </option>
+
           </select>
         </div>
       </div>
@@ -94,7 +194,7 @@ function UserManagement() {
               <tr>
                 <th>Pengguna</th>
                 <th>Email</th>
-                <th>Role</th>
+                <th>Status</th>
                 <th>Lokasi</th>
                 <th>Keahlian (Skills)</th>
                 <th style={{ textAlign: 'right' }}>Aksi Moderasi</th>
@@ -102,10 +202,10 @@ function UserManagement() {
             </thead>
             <tbody>
               {filteredUsers.map((user) => (
-                <tr key={user.id}>
+                <tr key={user._id}>
                   <td>
                     <div className="user-cell">
-                      <img src={user.avatar} alt={user.fullName} className="user-cell-avatar" />
+                      <img src={user.profilePicture} alt={user.fullName} className="user-cell-avatar" />
                       <div className="user-cell-info">
                         <span className="user-cell-name">{user.fullName}</span>
                         <span className="user-cell-username">@{user.username}</span>
@@ -114,16 +214,18 @@ function UserManagement() {
                   </td>
                   <td>{user.email}</td>
                   <td>
-                    <span className={`badge ${user.role}`}>
-                      {user.role === 'admin' ? 'Admin' : 'User'}
+                    <span className={`badge ${user.isDeleted ? 'danger' : 'success'}`}>
+                      {
+                        user.isDeleted ? 'Suspended' : 'Active'
+                      }
                     </span>
                   </td>
                   <td>{user.location}</td>
                   <td>
                     <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
-                      {user.skills.map((skill, idx) => (
-                        <span 
-                          key={idx} 
+                      {user.skills?.map((skill, idx) => (
+                        <span
+                          key={idx}
                           style={{
                             fontSize: '0.7rem',
                             background: 'rgba(255,255,255,0.03)',
@@ -140,20 +242,23 @@ function UserManagement() {
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <div className="btn-group" style={{ justifyContent: 'flex-end' }}>
-                      <button 
-                        onClick={() => handleToggleRole(user.id)}
-                        className="btn-action edit"
-                        title={user.role === 'admin' ? 'Turunkan menjadi User biasa' : 'Promosikan menjadi Admin'}
-                      >
-                        <UserCheck size={16} />
-                      </button>
-                      <button 
-                        onClick={() => handleSuspendUser(user.id, user.fullName)}
-                        className="btn-action delete"
-                        title="Tangguhkan Akun"
-                      >
-                        <UserX size={16} />
-                      </button>
+                      {
+                        user.isDeleted ? (
+                          <button onClick={() => handleRestoreUser(user._id, user.fullName)}
+                            className="btn-action edit"
+                            title="Pulihkan Akun"
+                          >
+                            <RotateCcw size={16} />
+                          </button>
+                        ) : (
+                          <button onClick={() => handleSuspendUser(user._id, user.fullName)}
+                            className="btn-action delete" title="Suspend Akun"
+                          >
+                            <UserX size={16} />
+                          </button>
+
+                        )
+                      }
                     </div>
                   </td>
                 </tr>
