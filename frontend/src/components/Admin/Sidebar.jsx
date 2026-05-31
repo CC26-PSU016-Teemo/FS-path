@@ -42,11 +42,11 @@ function Sidebar({ activeTab, setActiveTab, isCollapsed }) {
       <div style={{ padding: '1rem 0.75rem', borderTop: '1px solid var(--border-glass)' }}>
         <button
           onClick={() => {
-            if (window.confirm('Apakah Anda yakin ingin keluar dari panel admin?')) {
-              localStorage.removeItem('teemo_admin_token')
-              localStorage.removeItem('teemo_admin_user')
-              window.location.reload()
-            }
+            const confirmLogout = window.confirm('Apakah Anda yakin ingin logout?')
+            if (!confirmLogout) return
+            localStorage.removeItem('token')
+            localStorage.removeItem('user')
+            window.location.href = '/login'
           }}
           className="menu-item"
           style={{ width: '100%', background: 'none', textAlign: 'left', color: 'var(--accent-rose)' }}

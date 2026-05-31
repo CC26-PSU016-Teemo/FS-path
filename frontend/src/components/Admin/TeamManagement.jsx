@@ -89,7 +89,7 @@ function TeamManagement() {
     teams.filter((team) => {
 
       const teamName =
-        team.name || ''
+        team.teamName || ''
 
       const competitionName =
         team.competition?.title || ''

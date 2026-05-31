@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Menu, X, Calendar, Bell, ChevronDown } from 'lucide-react'
 
-function Header({ title, adminUser, onLogout, isSidebarCollapsed, toggleSidebar }) {
+function Header({ title, adminUser, isSidebarCollapsed, toggleSidebar }) {
   const [time, setTime] = useState(new Date())
 
   useEffect(() => {

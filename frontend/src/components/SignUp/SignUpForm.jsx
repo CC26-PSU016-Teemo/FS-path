@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import InputField from "./InputFieldSignUp";
 import PasswordInput from "./PasswordInputSIgnUp";
 import { Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function SignUpForm() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     fullName: "",
     username: "",
@@ -44,10 +46,14 @@ function SignUpForm() {
 
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.message || "Registration failed" );
+      if (!res.ok) throw new Error(data.message || "Registration failed");
 
       // Sukses — redirect atau simpan token
       console.log("Registered!", data);
+      localStorage.setItem("token", data.token)
+      localStorage.setItem("user", JSON.stringify(data.user))
+      navigate("/onboarding")
+    
     } catch (err) {
       setError(err.message);
     } finally {

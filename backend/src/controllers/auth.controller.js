@@ -19,9 +19,26 @@ export const registerUser = async (req, res) => {
       password: hashedPassword,
     })
 
+    const token = jwt.sign(
+      {
+        id: user._id,
+        email: user.email,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "7d",
+      }
+    )
+
     res.status(201).json({
       message: 'Register success',
-      user,
+      token,
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        systemRole: user.systemRole || 'user',
+      },
     })
 
   } catch (error) {
@@ -494,31 +511,65 @@ export const suspendUser =
 // Restore User
 // =====================
 export const restoreUser =
+async (req, res) => {
+  
+  try {
+    
+    const user =
+    await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        isDeleted: false,
+      },
+      {
+        new: true,
+      }
+    )
+    
+    if (!user) {
+      
+      return res.status(404).json({
+        message: 'User not found',
+      })
+      
+    }
+    
+    res.status(200).json({
+      message: 'User restored',
+    })
+    
+    } catch (error) {
+      
+      res.status(500).json({
+        message: error.message,
+      })
+      
+    }
+  }
+  
+  // =====================
+  // Save Prefrences
+  // =====================
+  
+  export const savePreferences =
   async (req, res) => {
 
     try {
 
       const user =
         await User.findByIdAndUpdate(
-          req.params.id,
+          req.user.id,
           {
-            isDeleted: false,
+            preferences:
+              req.body.preferences,
           },
           {
             new: true,
           }
         )
 
-      if (!user) {
-
-        return res.status(404).json({
-          message: 'User not found',
-        })
-
-      }
-
       res.status(200).json({
-        message: 'User restored',
+        user,
       })
 
     } catch (error) {

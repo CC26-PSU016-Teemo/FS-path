@@ -19,6 +19,9 @@ import AdminDashboard from './AdminDashboard';
 
 import ProtectedRoute from '../ProtectedRoute'
 import AdminProtectedRoute from '../AdminProtectedRoute'
+import OnboardingPage from '../components/SignUp/OnboardingPage'
+import MyTeamPage from './MyTeam'
+import TeamRoomPage from './TeamRoomPage'
 
 // import ScrollTop from '../ScrollTop'
 
@@ -67,9 +70,24 @@ function App() {
         </ProtectedRoute>
       } />
       <Route path='/signup' element={<SignUpForm />} />
+      <Route path='/onboarding' element={
+        <ProtectedRoute>
+          <OnboardingPage />
+        </ProtectedRoute>
+      } />
       <Route path='/create-competition' element={
         <ProtectedRoute>
           <CreateCompetitionPage />
+        </ProtectedRoute>}
+      />
+      <Route path='/my-team' element={
+        <ProtectedRoute>
+          <MyTeamPage />
+        </ProtectedRoute>}
+      />
+      <Route path='/team-room/:id' element={
+        <ProtectedRoute>
+          <TeamRoomPage />
         </ProtectedRoute>}
       />
       <Route path='/*' element={<NotFoundPage />} />

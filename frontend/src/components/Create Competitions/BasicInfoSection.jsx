@@ -4,15 +4,16 @@ import FormSelect from "./Ui Create Competitions/FormSelect";
 import TagInput from "./Ui Create Competitions/TagInput";
 import ImageUploader from "./Ui Create Competitions/ImageUploader";
 import SectionCard from "./Ui Create Competitions/SectionCard";
+import competitionCategories from '../../utils/competitionCategories'
 
-const categoryOptions = [
-  "Web Development",
-  "Mobile Development",
-  "Cybersecurity",
-  "UI/UX",
-  "Machine Learning",
-  "Game Development",
-];
+// const categoryOptions = [
+//   "Web Development",
+//   "Mobile Development",
+//   "Cybersecurity",
+//   "UI/UX",
+//   "Machine Learning",
+//   "Game Development",
+// ];
 
 export default function BasicInfoSection({ formData, setFormData, }) {
   const handleChange = (field, value) => {
@@ -40,7 +41,7 @@ export default function BasicInfoSection({ formData, setFormData, }) {
           <FormSelect
             label="Kategori"
             value={formData.category}
-            options={categoryOptions}
+            options={competitionCategories}
             placeholder="Pilih kategori"
             onChange={(e) =>
               handleChange("category", e.target.value)

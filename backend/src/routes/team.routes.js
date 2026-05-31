@@ -6,6 +6,8 @@ import {
   joinTeam,
   getAllTeams,
   deleteTeam,
+  getMyTeams,
+  getTeamById,
 } from "../controllers/team.controller.js";
 
 import {
@@ -62,5 +64,22 @@ router.delete(
   deleteTeam
 );
 
+// =========================
+// Delete Team
+// =========================
 
+router.get(
+  '/me',
+  authMiddleware,
+  getMyTeams
+)
+
+// =========================
+// Delete Team
+// =========================
+router.get(
+  "/:id",
+  authMiddleware,
+  getTeamById
+);
 export default router;

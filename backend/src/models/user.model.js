@@ -53,6 +53,11 @@ const userSchema = new mongoose.Schema({
   skills: [{
     type: String,
   }],
+
+  preferences: [{
+    type: String,
+  }],
+  
   experiences: [
     {
       role: {

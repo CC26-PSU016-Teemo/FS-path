@@ -7,7 +7,8 @@ import {
   deleteCompetition,
   acceptCompetition,
   rejectCompetition,
-  getAllCompetitionsAdmin
+  getAllCompetitionsAdmin,
+  getRecommendations,
 } from "../controllers/competition.controller.js"
 
 import { upload } from "../middleware/upload.middleware.js"
@@ -36,6 +37,8 @@ router.post(
 )
 
 router.get("/", getCompetitions)
+
+router.get("/recommendation", authMiddleware, getRecommendations);
 
 
 router.get(

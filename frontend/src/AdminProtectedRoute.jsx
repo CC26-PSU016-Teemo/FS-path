@@ -1,24 +1,27 @@
 import { Navigate }
   from 'react-router-dom'
 
-function AdminProtectedRoute({
-  children
-}) {
+function AdminProtectedRoute({ children }) {
+
+  const token =
+    localStorage.getItem('token')
 
   const user =
     JSON.parse(
       localStorage.getItem('user')
     )
 
-  console.log(user)
+  if (!token) {
+
+    return <Navigate to="/login" />
+
+  }
 
   if (
     user?.systemRole !== 'admin'
   ) {
 
-
-    return <Navigate to="/" />
-
+    return <Navigate to="/dashboard" />
 
   }
 

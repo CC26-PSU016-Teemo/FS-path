@@ -331,3 +331,117 @@ export const joinTeam =
     }
 
   };
+
+// ===============
+// Get Team
+// ===============
+export const getMyTeams =
+  async (req, res) => {
+
+    try {
+
+      const teams =
+        await Team.find({
+
+          $or: [
+
+            {
+              captain:
+                req.user.id,
+            },
+
+            {
+              members:
+                req.user.id,
+            },
+
+          ],
+
+        })
+
+          .populate(
+            'competition',
+            'title image category'
+          )
+
+          .populate(
+            'captain',
+            'fullName profilePicture'
+          )
+
+          .populate(
+            'members',
+            'fullName profilePicture'
+          )
+
+      res.status(200).json({
+        teams,
+      })
+
+    } catch (error) {
+
+      res.status(500).json({
+        message:
+          error.message,
+      })
+
+    }
+
+  }
+
+export const getTeamById =
+  async (req, res) => {
+
+    try {
+
+      const team =
+        await Team.findById(
+          req.params.id
+        )
+
+          .populate(
+            "competition",
+            "title"
+          )
+
+          .populate(
+            "captain",
+            "fullName username profilePicture"
+          )
+
+          .populate(
+            "members",
+            "fullName username profilePicture"
+          );
+
+      if (!team) {
+
+        return res.status(404).json({
+
+          message:
+            "Team not found",
+
+        });
+
+      }
+
+      res.status(200).json({
+
+        team,
+
+      });
+
+    } catch (error) {
+
+      console.log(error);
+
+      res.status(500).json({
+
+        message:
+          error.message,
+
+      });
+
+    }
+
+  };

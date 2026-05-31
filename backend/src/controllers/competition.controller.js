@@ -290,3 +290,206 @@ export const rejectCompetition =
     }
 
   }
+
+
+  // =======================
+  // Ai Recomendations
+  // =======================
+export const getRecommendations =
+  async (req, res) => {
+
+    try {
+
+      // =========================
+      // User
+      // =========================
+
+      const user =
+        req.user;
+
+      const preferences  =
+        user.preferences  || [];
+
+      // =========================
+      // Preferences Mapping
+      // =========================
+
+      const preferencesMapping = {
+
+        // Technology
+
+        IT:
+          "Domain_Teknologi",
+
+        Robot:
+          "Domain_Teknologi",
+
+        "UI/UX":
+          "Domain_Teknologi",
+
+        Teknik:
+          "Domain_Teknologi",
+
+        "Statistika/Data":
+          "Domain_Teknologi",
+
+        // Creative
+
+        Desain:
+          "Domain_Seni_Kreatif",
+
+        Fotografi:
+          "Domain_Seni_Kreatif",
+
+        Musik:
+          "Domain_Seni_Kreatif",
+
+        Poster:
+          "Domain_Seni_Kreatif",
+
+        "Videografi/Film":
+          "Domain_Seni_Kreatif",
+
+        // Business
+
+        Bisnis:
+          "Domain_Bisnis_Karir",
+
+        Trading:
+          "Domain_Bisnis_Karir",
+
+        Pajak:
+          "Domain_Bisnis_Karir",
+
+        Keuangan:
+          "Domain_Bisnis_Karir",
+
+        // Sport
+
+        "E-sport":
+          "Domain_Olahraga_E-Sport",
+
+        Olahraga:
+          "Domain_Olahraga_E-Sport",
+
+        // Academic
+
+        Olimpiade:
+          "Domain_Akademik",
+
+        Paper:
+          "Domain_Akademik",
+
+        "Karya Tulis Ilmiah":
+          "Domain_Akademik",
+
+        Esai:
+          "Domain_Akademik",
+
+      };
+
+      // =========================
+      // Default AI Profile
+      // =========================
+
+      const userProfile = {
+
+        Biaya_Rata_Rata: 0,
+
+        Domain_Akademik: 0,
+
+        Domain_Bisnis_Karir: 0,
+
+        "Domain_Olahraga_E-Sport": 0,
+
+        Domain_Seni_Kreatif: 0,
+
+        Domain_Teknologi: 0,
+
+        Domain_Umum_Lainnya: 0,
+
+        Jenjang_Encoded: 4,
+
+        Is_Online: 1,
+
+        Is_Offline: 0,
+
+      };
+
+      // =========================
+      // Convert Interests
+      // =========================
+
+      preferences.forEach(
+        (interest) => {
+
+          const mappedField =
+            preferencesMapping[
+              interest
+            ];
+
+          if (mappedField) {
+
+            userProfile[
+              mappedField
+            ] = 1;
+
+          }
+
+        }
+      );
+
+      // =========================
+      // Request AI Service
+      // =========================
+
+      const response =
+        await fetch(
+          "http://localhost:8000/recommend",
+          {
+
+            method: "POST",
+
+            headers: {
+
+              "Content-Type":
+                "application/json",
+
+            },
+
+            body: JSON.stringify({
+
+              user_profile:
+                userProfile,
+
+              n: 5,
+
+            }),
+
+          }
+        );
+
+      const data =
+        await response.json();
+
+      res.status(200).json({
+
+        recommendations:
+          data,
+
+      });
+
+    } catch (error) {
+
+      console.log(error);
+
+      res.status(500).json({
+
+        message:
+          error.message,
+
+      });
+
+    }
+
+  };

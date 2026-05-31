@@ -1,22 +1,33 @@
-import { Navigate } from "react-router-dom";
-
-import { useAuth } from "./context/UseAuth";
+import { Navigate }
+  from 'react-router-dom'
 
 function ProtectedRoute({ children }) {
 
-  const {
-    isLoggedIn,
-    loading
-  } = useAuth();
+  const token =
+    localStorage.getItem('token')
 
-  if (loading) {
-    return <p>Loading...</p>;
+  const user =
+    JSON.parse(
+      localStorage.getItem('user')
+    )
+
+  if (!token) {
+
+    return <Navigate to="/login" />
+
   }
 
-  if (!isLoggedIn) {
-    return <Navigate to="/login" />;
+  // BLOCK ADMIN
+  if (
+    user?.systemRole === 'admin'
+  ) {
+
+    return <Navigate to="/admin" />
+
   }
-  return children;
+
+  return children
+
 }
 
-export default ProtectedRoute;
+export default ProtectedRoute
