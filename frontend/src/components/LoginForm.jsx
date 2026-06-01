@@ -53,18 +53,21 @@ function LoginForm() {
       // simpan user ke auth context
       login(data.user);
 
-      // pindah halaman
-      if (
-        data.user.systemRole === 'admin'
-      ) {
+      requestAnimationFrame(() => {
 
-        navigate('/admin')
+        if (
+          data.user.systemRole === 'admin'
+        ) {
 
-      } else {
+          navigate('/admin');
 
-        navigate('/dashboard')
+        } else {
 
-      }
+          navigate('/dashboard');
+
+        }
+
+      });
 
     } catch (error) {
       console.log(error);

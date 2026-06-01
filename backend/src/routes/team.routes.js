@@ -11,6 +11,8 @@ import {
   getTeamById,
   leaveTeam,
   kickMember,
+  getCompetitionTeams,
+  removeCompetitionTeam,
 } from "../controllers/team.controller.js";
 
 import {
@@ -90,6 +92,18 @@ router.patch(
   "/kick/:teamId/:memberId",
   authMiddleware,
   kickMember
+);
+
+router.get(
+  "/competitions/:id/teams",
+  authMiddleware,
+  getCompetitionTeams
+);
+
+router.delete(
+  "/competitions/:id/team/:teamId",
+  authMiddleware,
+  removeCompetitionTeam
 );
 
 // =========================

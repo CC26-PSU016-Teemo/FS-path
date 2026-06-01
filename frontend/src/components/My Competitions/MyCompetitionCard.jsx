@@ -362,7 +362,7 @@ function MyCompetitionCard({
             {/* Manage */}
 
             <Link
-              to={`/my-competitions/${_id}`}
+              to={`/my-competitions/${_id}/teams`}
               className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 transition text-white font-semibold"
             >
 

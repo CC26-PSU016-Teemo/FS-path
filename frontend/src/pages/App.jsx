@@ -4,6 +4,8 @@ import '../styles/admin.css'
 
 import { Route, Routes } from 'react-router-dom'
 
+import { useAuth } from '../context/UseAuth'
+
 import LandingPage from './LandingPage'
 import NotFoundPage from './NotFoundPage'
 import LoginPage from './LoginPage'
@@ -17,6 +19,7 @@ import SignUpForm from '../components/SignUp/SignUpForm'
 import CreateCompetitionPage from './CreateCompetitionPage'
 import AdminDashboard from './AdminDashboard';
 import MyCompetitionsPage from './MyCompetitionsPage'
+import CompetitionTeamsPage from './CompetitionTeamsPage'
 
 import ProtectedRoute from '../ProtectedRoute'
 import AdminProtectedRoute from '../AdminProtectedRoute'
@@ -24,10 +27,24 @@ import OnboardingPage from '../components/SignUp/OnboardingPage'
 import MyTeamPage from './MyTeam'
 import TeamRoomPage from './TeamRoomPage'
 
+
 // import ScrollTop from '../ScrollTop'
 
 function App() {
   // const [count, setCount] = useState(0)
+  const { loading } = useAuth();
+  // const { loading } = useAuth();
+
+  if (loading) {
+
+    return (
+      <div>
+        Loading...
+      </div>
+    );
+
+  }
+
 
   return (
     <Routes>
@@ -89,6 +106,11 @@ function App() {
       <Route path='/my-competitions' element={
         <ProtectedRoute>
           <MyCompetitionsPage />
+        </ProtectedRoute>}
+      />
+      <Route path='/my-competitions/:id/teams' element={
+        <ProtectedRoute>
+          <CompetitionTeamsPage />
         </ProtectedRoute>}
       />
       <Route path='/team-room/:id' element={

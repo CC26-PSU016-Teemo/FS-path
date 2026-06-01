@@ -765,3 +765,104 @@ export const kickMember =
     }
 
   };
+
+// =========================
+// GET Competition Teams
+// =========================
+
+export const getCompetitionTeams =
+  async (req, res) => {
+
+    try {
+
+      const { id } =
+        req.params;
+
+      const teams =
+        await Team.find({
+          competition: id,
+        })
+
+          .populate(
+            "captain",
+            "fullName username profilePicture"
+          )
+
+          .populate(
+            "members",
+            "fullName username profilePicture"
+          );
+
+      return res.status(200)
+        .json({
+
+          teams,
+
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      return res.status(500)
+        .json({
+          message:
+            "Server error",
+        });
+
+    }
+
+  };
+
+// =========================
+// REMOVE TEAM
+// =========================
+
+export const removeCompetitionTeam =
+  async (req, res) => {
+
+    try {
+
+      const {
+        id,
+        teamId,
+      } = req.params;
+
+      const deletedTeam =
+        await Team.findOneAndDelete({
+
+          _id: teamId,
+
+          competition: id,
+
+        });
+
+      if (!deletedTeam) {
+
+        return res.status(404)
+          .json({
+            message:
+              "Team not found",
+          });
+
+      }
+
+      return res.status(200)
+        .json({
+          message:
+            "Team removed successfully",
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      return res.status(500)
+        .json({
+          message:
+            "Server error",
+        });
+
+    }
+
+  };

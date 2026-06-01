@@ -4,7 +4,8 @@ import {
   useState,
 } from "react";
 
-const AuthContext = createContext();
+const AuthContext =
+  createContext();
 
 function AuthProvider({
   children
@@ -26,7 +27,27 @@ function AuthProvider({
   ] = useState(true);
 
   // =========================
-  // Restore session
+  // Logout
+  // =========================
+
+  const logout = () => {
+
+    localStorage.removeItem(
+      "token"
+    );
+
+    localStorage.removeItem(
+      "user"
+    );
+
+    setUser(null);
+
+    setIsLoggedIn(false);
+
+  };
+
+  // =========================
+  // Restore Session
   // =========================
 
   useEffect(() => {
@@ -34,20 +55,20 @@ function AuthProvider({
     const fetchCurrentUser =
       async () => {
 
-        const token =
-          localStorage.getItem(
-            "token"
-          );
-
-        // tidak ada token
-        if (!token) {
-
-          setLoading(false);
-
-          return;
-        }
-
         try {
+
+          const token =
+            localStorage.getItem(
+              "token"
+            );
+
+          if (!token) {
+
+            setLoading(false);
+
+            return;
+
+          }
 
           const response =
             await fetch(
@@ -63,16 +84,24 @@ function AuthProvider({
           const data =
             await response.json();
 
-          if (response.ok) {
+          // token invalid
+          if (!response.ok) {
 
-            setUser(data.user);
+            logout();
 
-            setIsLoggedIn(true);
+            return;
+
           }
+
+          setUser(data.user);
+
+          setIsLoggedIn(true);
 
         } catch (error) {
 
           console.log(error);
+
+          logout();
 
         } finally {
 
@@ -87,35 +116,36 @@ function AuthProvider({
   }, []);
 
   // =========================
+  // Login
+  // =========================
 
-  const login = (userData) => {
+  const login = (
+    userData
+  ) => {
+
+    setUser(userData);
 
     setIsLoggedIn(true);
 
-    setUser(userData);
-  };
-
-  const logout = () => {
-
-    localStorage.removeItem(
-      "token"
-    );
-
-    setIsLoggedIn(false);
-
-    setUser(null);
   };
 
   return (
 
     <AuthContext.Provider
       value={{
+
         isLoggedIn,
+
         user,
+
         loading,
+
         setUser,
+
         login,
+
         logout,
+
       }}
     >
 
@@ -124,9 +154,13 @@ function AuthProvider({
     </AuthContext.Provider>
 
   );
+
 }
 
 export {
+
   AuthContext,
+
   AuthProvider,
+
 };
