@@ -3,30 +3,98 @@ import {
   Trophy,
   Users,
   Sparkles,
+  Trash2,
+  LogOut,
 } from "lucide-react";
 
-function TeamRoomHero({ team }) {
+function TeamRoomHero({
+
+  team,
+
+  isCaptain = false,
+
+  onDeleteTeam,
+
+  onLeaveTeam,
+
+}) {
+
+  // =========================
+  // Total Members
+  // =========================
 
   const totalMembers =
     team.members?.length || 0;
+
+  // =========================
+  // Delete Team
+  // =========================
+
+  const handleDeleteClick =
+    () => {
+
+      const confirmDelete =
+        window.confirm(
+          "Yakin ingin menghapus team ini?"
+        );
+
+      if (!confirmDelete) {
+
+        return;
+
+      }
+
+      onDeleteTeam?.();
+
+    };
+
+  // =========================
+  // Leave Team
+  // =========================
+
+  const handleLeaveClick =
+    () => {
+
+      const confirmLeave =
+        window.confirm(
+          "Yakin ingin keluar dari team ini?"
+        );
+
+      if (!confirmLeave) {
+
+        return;
+
+      }
+
+      onLeaveTeam?.();
+
+    };
+
+  // =========================
 
   return (
 
     <div className="relative overflow-hidden bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-600 text-white">
 
+      {/* ========================= */}
       {/* Background Glow */}
+      {/* ========================= */}
 
-      <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-400/20 blur-3xl rounded-full"></div>
+      <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-400/20 blur-3xl rounded-full" />
 
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/20 blur-3xl rounded-full"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/20 blur-3xl rounded-full" />
 
+      {/* ========================= */}
       {/* Content */}
+      {/* ========================= */}
 
       <div className="relative max-w-7xl mx-auto px-6 py-14">
 
         <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-10">
 
+          {/* ========================= */}
           {/* Left */}
+          {/* ========================= */}
 
           <div className="flex-1">
 
@@ -64,7 +132,9 @@ function TeamRoomHero({ team }) {
 
             </p>
 
+            {/* ========================= */}
             {/* Stats */}
+            {/* ========================= */}
 
             <div className="flex flex-wrap gap-4 mt-8">
 
@@ -171,7 +241,9 @@ function TeamRoomHero({ team }) {
 
           </div>
 
+          {/* ========================= */}
           {/* Captain Card */}
+          {/* ========================= */}
 
           <div className="w-full xl:w-[340px] bg-white/10 border border-white/20 backdrop-blur-xl rounded-3xl p-6 shadow-2xl">
 
@@ -224,7 +296,7 @@ function TeamRoomHero({ team }) {
 
             {/* Divider */}
 
-            <div className="my-6 border-t border-white/10"></div>
+            <div className="my-6 border-t border-white/10" />
 
             {/* Info */}
 
@@ -255,6 +327,40 @@ function TeamRoomHero({ team }) {
               </div>
 
             </div>
+
+            {/* ========================= */}
+            {/* Action Button */}
+            {/* ========================= */}
+
+            {
+              isCaptain ? (
+
+                <button
+                  onClick={handleDeleteClick}
+                  className="w-full mt-6 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-red-500 hover:bg-red-600 transition-all duration-200 text-white font-semibold shadow-lg hover:shadow-red-500/30"
+                >
+
+                  <Trash2 size={18} />
+
+                  Hapus Team
+
+                </button>
+
+              ) : (
+
+                <button
+                  onClick={handleLeaveClick}
+                  className="w-full mt-6 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 transition-all duration-200 text-white font-semibold"
+                >
+
+                  <LogOut size={18} />
+
+                  Keluar Team
+
+                </button>
+
+              )
+            }
 
           </div>
 

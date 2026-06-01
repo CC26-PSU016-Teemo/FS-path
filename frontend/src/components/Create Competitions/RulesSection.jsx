@@ -54,7 +54,7 @@ export default function RulesSection({
               placeholder={`Peraturan ${
                 index + 1
               }`}
-              className="w-full rounded-xl border border-gray-300 p-3 outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full rounded-xl border border-gray-300 p-3 outline-none focus:ring-2 focus:ring-blue-200"
               rows={2}
             />
 

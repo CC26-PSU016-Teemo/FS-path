@@ -223,21 +223,21 @@ function DashboardHeader() {
   {/* Explore CTA */}
 
   <Link
-    to="/competitions"
+    to="/my-competitions"
     className="sm:col-span-2 bg-white rounded-3xl px-6 py-5 flex items-center justify-between hover:scale-[1.01] transition duration-300 shadow-lg"
   >
 
     <div>
-
+{/* 
       <p className="text-sm text-slate-500">
 
         Temukan challenge dan event terbaru
 
-      </p>
+      </p> */}
 
       <h3 className="text-2xl font-bold text-slate-900 mt-1">
 
-        Explore Competitions
+        Lihat Kompetisi Saya
 
       </h3>
 

@@ -56,8 +56,9 @@ export default function DynamicList({
               outline-none
               transition
               resize-none
-              focus:border-green-500
-              focus:ring-2 focus:ring-green-500/20
+              focus:ring-blue-200
+              focus:ring-2 
+              
             "
           />
 

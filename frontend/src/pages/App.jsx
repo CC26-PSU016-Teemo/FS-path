@@ -16,6 +16,7 @@ import CompetitionDetailPage from './CompetitionDetailPage';
 import SignUpForm from '../components/SignUp/SignUpForm'
 import CreateCompetitionPage from './CreateCompetitionPage'
 import AdminDashboard from './AdminDashboard';
+import MyCompetitionsPage from './MyCompetitionsPage'
 
 import ProtectedRoute from '../ProtectedRoute'
 import AdminProtectedRoute from '../AdminProtectedRoute'
@@ -83,6 +84,11 @@ function App() {
       <Route path='/my-team' element={
         <ProtectedRoute>
           <MyTeamPage />
+        </ProtectedRoute>}
+      />
+      <Route path='/my-competitions' element={
+        <ProtectedRoute>
+          <MyCompetitionsPage />
         </ProtectedRoute>}
       />
       <Route path='/team-room/:id' element={

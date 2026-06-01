@@ -41,8 +41,8 @@ export default function CreateCompetitionPage() {
       description: "",
       image: "",
 
-      academicLevel: "",
-      competitionMode: "",
+      academicLevel: "online & offline",
+      competitionMode: "Umum",
 
       // =========================
       // Timeline

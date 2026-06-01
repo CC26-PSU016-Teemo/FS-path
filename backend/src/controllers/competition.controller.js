@@ -60,8 +60,8 @@ export const createCompetition = async (req, res) => {
         ...req.body,
 
         // parse array/stringified JSON
-        tags:
-          JSON.parse(req.body.tags),
+        // tags:
+        //   JSON.parse(req.body.tags),
 
         requirements:
           JSON.parse(
@@ -98,11 +98,22 @@ export const createCompetition = async (req, res) => {
 
   } catch (error) {
 
-    console.log(error)
+    console.log(
+      "CREATE COMPETITION ERROR"
+    );
 
-    res.status(500).json({
-      error: error.message,
-    })
+    console.log(error);
+
+    return res.status(500)
+      .json({
+
+        message:
+          error.message,
+
+        errors:
+          error.errors,
+
+      });
   }
 }
 
@@ -181,33 +192,47 @@ export const getCompetitionById =
     }
   }
 
-export const deleteCompetition = async (req, res) => {
-  try {
+export const deleteCompetition =
+  async (req, res) => {
 
-    const { id } = req.params
+    try {
 
-    const competition =
-      await Competition.findByIdAndDelete(id)
+      const competition = await Competition.findById(
+        req.params.id
+      );
 
-    if (!competition) {
-      return res.status(404).json({
-        message: 'Competition not found',
-      })
+      if (!competition) {
+
+        return res.status(404).json({
+          message:
+            "Competition not found",
+        });
+
+      }
+
+      await Competition.findByIdAndDelete(
+        req.params.id
+      );
+
+      return res.status(200)
+        .json({
+          message:
+            "Competition deleted successfully",
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      return res.status(500)
+        .json({
+          message:
+            error.message,
+        });
+
     }
 
-    res.status(200).json({
-      message: 'Competition deleted successfully',
-    })
-
-  } catch (error) {
-
-    console.log(error)
-
-    res.status(500).json({
-      message: error.message,
-    })
-  }
-}
+  };
 
 export const acceptCompetition =
   async (req, res) => {
@@ -292,9 +317,9 @@ export const rejectCompetition =
   }
 
 
-  // =======================
-  // Ai Recomendations
-  // =======================
+// =======================
+// Ai Recomendations
+// =======================
 export const getRecommendations =
   async (req, res) => {
 
@@ -307,8 +332,8 @@ export const getRecommendations =
       const user =
         req.user;
 
-      const preferences  =
-        user.preferences  || [];
+      const preferences =
+        user.preferences || [];
 
       // =========================
       // Preferences Mapping
@@ -425,7 +450,7 @@ export const getRecommendations =
 
           const mappedField =
             preferencesMapping[
-              interest
+            interest
             ];
 
           if (mappedField) {
@@ -489,6 +514,416 @@ export const getRecommendations =
           error.message,
 
       });
+
+    }
+
+  };
+
+export const getMyCompetitions =
+  async (req, res) => {
+
+    try {
+
+      const competitions =
+        await Competition.find({
+
+          createdBy:
+            req.user.id,
+
+        })
+          .sort({
+            createdAt: -1,
+          });
+
+      res.status(200).json({
+
+        competitions,
+
+      });
+
+    } catch (error) {
+
+      console.log(error);
+
+      res.status(500).json({
+
+        message:
+          error.message,
+
+      });
+
+    }
+
+  };
+
+// =========================
+// Request Edit Competition
+// =========================
+export const requestEditCompetition =
+  async (req, res) => {
+
+    try {
+
+      // =========================
+      // Find Competition
+      // =========================
+
+      const competition =
+        await Competition.findById(
+          req.params.id
+        );
+
+      if (!competition) {
+
+        return res.status(404)
+          .json({
+            message:
+              "Competition not found",
+          });
+
+      }
+
+      // =========================
+      // Ownership Check
+      // =========================
+
+      const currentUserId =
+        (
+          req.user._id ||
+          req.user.id
+        ).toString();
+
+      if (
+        competition.createdBy.toString() !==
+        currentUserId
+      ) {
+
+        return res.status(403)
+          .json({
+            message:
+              "Unauthorized",
+          });
+
+      }
+
+      // =========================
+      // Already Pending
+      // =========================
+
+      if (
+        competition.hasPendingEdit
+      ) {
+
+        return res.status(400)
+          .json({
+            message:
+              "Masih ada edit request yang pending",
+          });
+
+      }
+
+      // =========================
+      // Allowed Fields
+      // =========================
+
+      const allowedFields = [
+
+        "title",
+
+        "category",
+
+        "description",
+
+        "image",
+
+        "deadline",
+
+        "startDate",
+
+        "endDate",
+
+        "announcementDate",
+
+        "registrationFee",
+
+        "prizePool",
+
+        "prizeDetails",
+
+        "academicLevel",
+
+        "competitionMode",
+
+        "teamType",
+
+        "minMembers",
+
+        "maxMembers",
+
+        "requirements",
+
+        "rules",
+
+        "organizerName",
+
+        "organizerEmail",
+
+        "organizerWhatsapp",
+
+        "organizerWebsite",
+
+        "organizerInstagram",
+
+        "organizerDescription",
+
+        "organizerLogo",
+
+        "faqs",
+
+      ];
+
+      // =========================
+      // Build Edit Data
+      // =========================
+
+      const pendingEditData =
+        {};
+
+      allowedFields.forEach(
+        (field) => {
+
+          if (req.body[field] !== undefined && req.body[field] !== "") {
+            pendingEditData[field] = req.body[field];
+          }
+        }
+      );
+
+      // =========================
+      // Empty Check
+      // =========================
+
+      if (
+        Object.keys(
+          pendingEditData
+        ).length === 0
+      ) {
+
+        return res.status(400)
+          .json({
+            message:
+              "Tidak ada data yang diubah",
+          });
+
+      }
+
+      // =========================
+      // Save Pending Edit
+      // =========================
+
+      console.log(req.body);
+
+      console.log(
+        pendingEditData
+      );
+
+      await Competition.updateOne(
+
+        {
+          _id:
+            competition._id,
+        },
+
+        {
+
+          pendingEditData:
+            pendingEditData,
+
+          hasPendingEdit:
+            true,
+
+          editRequestedAt:
+            new Date(),
+
+        }
+
+      );
+
+      // =========================
+      // Response
+      // =========================
+
+      return res.status(200)
+        .json({
+
+          message:
+            "Request edit berhasil dikirim",
+
+          pendingEditData,
+
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      return res.status(500)
+        .json({
+          message:
+            error.message,
+        });
+
+    }
+
+  };
+
+// =========================
+// Accept Pending Edit
+// =========================
+export const acceptPendingEdit =
+  async (req, res) => {
+
+    try {
+
+      const competition =
+        await Competition.findById(
+          req.params.id
+        );
+
+      if (!competition) {
+
+        return res.status(404)
+          .json({
+            message:
+              "Competition not found",
+          });
+
+      }
+
+      if (
+        !competition.hasPendingEdit
+      ) {
+
+        return res.status(400)
+          .json({
+            message:
+              "No pending edit",
+          });
+
+      }
+
+      await Competition.updateOne(
+
+        {
+          _id:
+            competition._id,
+        },
+
+        {
+
+          $set: {
+
+            ...competition.pendingEditData,
+
+            pendingEditData:
+              null,
+
+            hasPendingEdit:
+              false,
+
+            editRequestedAt:
+              null,
+
+          },
+
+        }
+
+      );
+
+      return res.status(200)
+        .json({
+          message:
+            "Edit accepted",
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      return res.status(500)
+        .json({
+          message:
+            error.message,
+        });
+
+    }
+
+  };
+
+  export const deleteCompetitionByCreator =
+  async (req, res) => {
+
+    try {
+
+      const competition =
+        await Competition.findById(
+          req.params.id
+        );
+
+      if (!competition) {
+
+        return res.status(404)
+          .json({
+            message:
+              "Competition not found",
+          });
+
+      }
+
+      // =========================
+      // Ownership Check
+      // =========================
+
+      if (
+
+        competition.createdBy
+          .toString() !==
+
+        (
+          req.user._id ||
+          req.user.id
+        ).toString()
+
+      ) {
+
+        return res.status(403)
+          .json({
+            message:
+              "Unauthorized",
+          });
+
+      }
+
+      // =========================
+      // Delete
+      // =========================
+
+      await competition.deleteOne();
+
+      return res.status(200)
+        .json({
+          message:
+            "Competition deleted",
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      return res.status(500)
+        .json({
+          message:
+            error.message,
+        });
 
     }
 

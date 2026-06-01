@@ -6,15 +6,20 @@ import {
   joinTeam,
   getAllTeams,
   deleteTeam,
+  deleteTeamByCaptain,
   getMyTeams,
   getTeamById,
+  leaveTeam,
+  kickMember,
 } from "../controllers/team.controller.js";
 
 import {
   authMiddleware,
 } from "../middleware/auth.middleware.js";
 
-import { adminOnly } from "../middleware/admin.middleware.js";
+import {
+  adminOnly,
+} from "../middleware/admin.middleware.js";
 
 const router =
   Router();
@@ -38,6 +43,10 @@ router.get(
   getTeamsByCompetition
 );
 
+// =========================
+// Join Team
+// =========================
+
 router.patch(
   "/join/:id",
   authMiddleware,
@@ -54,32 +63,65 @@ router.get(
 );
 
 // =========================
-// Delete Team
-// =========================
-
-router.delete(
-  "/:id",
-  authMiddleware,
-  adminOnly,
-  deleteTeam
-);
-
-// =========================
-// Delete Team
+// Get My Teams
 // =========================
 
 router.get(
-  '/me',
+  "/me",
   authMiddleware,
   getMyTeams
-)
+);
 
 // =========================
-// Delete Team
+// Leave Team
 // =========================
+
+router.patch(
+  "/leave/:id",
+  authMiddleware,
+  leaveTeam
+);
+
+// =========================
+// Kick Member
+// =========================
+
+router.patch(
+  "/kick/:teamId/:memberId",
+  authMiddleware,
+  kickMember
+);
+
+// =========================
+// Get Team By Id
+// =========================
+
 router.get(
   "/:id",
   authMiddleware,
   getTeamById
 );
+
+// =========================
+// Delete Team By Captain
+// =========================
+
+router.delete(
+  "/:id",
+  authMiddleware,
+  deleteTeamByCaptain
+);
+
+// =========================
+// Delete Team By Admin
+// =========================
+
+router.delete(
+  "/admin/:id",
+  authMiddleware,
+  adminOnly,
+  deleteTeam
+);
+
+
 export default router;

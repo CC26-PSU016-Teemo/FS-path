@@ -398,49 +398,369 @@ export const getTeamById =
         await Team.findById(
           req.params.id
         )
-
-          .populate(
-            "competition",
-            "title"
-          )
-
           .populate(
             "captain",
             "fullName username profilePicture"
           )
-
           .populate(
             "members",
             "fullName username profilePicture"
+          )
+          .populate(
+            "competition",
+            "title"
           );
 
       if (!team) {
 
-        return res.status(404).json({
-
-          message:
-            "Team not found",
-
-        });
+        return res.status(404)
+          .json({
+            message:
+              "Team tidak ditemukan",
+          });
 
       }
 
-      res.status(200).json({
+      // =========================
+      // Current User
+      // =========================
 
-        team,
+      const currentUserId =
+        (
+          req.user._id ||
+          req.user.id
+        ).toString();
 
-      });
+      // =========================
+      // Captain Check
+      // =========================
+
+      const isCaptain =
+        team.captain?._id
+          .toString() ===
+        currentUserId;
+
+      // =========================
+      // Member Check
+      // =========================
+
+      const isMember =
+        team.members.some(
+          (member) =>
+            member._id
+              .toString() ===
+            currentUserId
+        );
+
+      // =========================
+      // Authorization
+      // =========================
+
+      if (
+        !isCaptain &&
+        !isMember
+      ) {
+
+        return res.status(403)
+          .json({
+            message:
+              "Anda bukan anggota team ini",
+          });
+
+      }
+
+      return res.status(200)
+        .json({
+          team,
+        });
 
     } catch (error) {
 
       console.log(error);
 
-      res.status(500).json({
+      return res.status(500)
+        .json({
+          message:
+            "Server error",
+        });
 
-        message:
-          error.message,
+    }
 
-      });
+  };
+
+export const deleteTeamByCaptain =
+  async (req, res) => {
+
+    try {
+
+      // =========================
+      // Find Team
+      // =========================
+
+      const team =
+        await Team.findById(
+          req.params.id
+        );
+
+      if (!team) {
+
+        return res.status(404)
+          .json({
+            message:
+              "Team tidak ditemukan",
+          });
+
+      }
+
+      // =========================
+      // Check Login User
+      // =========================
+
+      if (!req.user) {
+
+        return res.status(401)
+          .json({
+            message:
+              "Unauthorized",
+          });
+
+      }
+
+      // =========================
+      // Get User ID
+      // =========================
+
+      const userId =
+        (
+          req.user._id ||
+          req.user.id
+        ).toString();
+
+      // =========================
+      // Get Captain ID
+      // =========================
+
+      const captainId =
+        team.captain.toString();
+
+      // =========================
+      // Validate Captain
+      // =========================
+
+      if (
+        captainId !== userId
+      ) {
+
+        return res.status(403)
+          .json({
+            message:
+              "Hanya captain yang dapat menghapus team",
+          });
+
+      }
+
+      // =========================
+      // Delete Team
+      // =========================
+
+      await Team.findByIdAndDelete(
+        req.params.id
+      );
+
+      return res.status(200)
+        .json({
+          message:
+            "Team berhasil dihapus",
+        });
+
+    } catch (error) {
+
+      console.log(
+        "DELETE TEAM ERROR:",
+        error
+      );
+
+      return res.status(500)
+        .json({
+          message:
+            "Server error",
+          error:
+            error.message,
+        });
+
+    }
+
+  };
+
+export const leaveTeam =
+  async (req, res) => {
+
+    try {
+
+      const team =
+        await Team.findById(
+          req.params.id
+        );
+
+      if (!team) {
+
+        return res.status(404)
+          .json({
+            message:
+              "Team tidak ditemukan",
+          });
+
+      }
+
+      // =========================
+      // Captain Cannot Leave
+      // =========================
+
+      if (
+        team.captain.toString() ===
+        (
+          req.user._id ||
+          req.user.id
+        ).toString()
+      ) {
+
+        return res.status(400)
+          .json({
+            message:
+              "Captain tidak dapat keluar dari team",
+          });
+
+      }
+
+      // =========================
+      // Remove Member
+      // =========================
+
+      team.members =
+        team.members.filter(
+          (memberId) =>
+            memberId.toString() !==
+            (
+              req.user._id ||
+              req.user.id
+            ).toString()
+        );
+
+      await team.save();
+
+      return res.status(200)
+        .json({
+          message:
+            "Berhasil keluar dari team",
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      return res.status(500)
+        .json({
+          message:
+            "Server error",
+        });
+
+    }
+
+  };
+
+export const kickMember =
+  async (req, res) => {
+
+    try {
+
+      const {
+        teamId,
+        memberId,
+      } = req.params;
+
+      const team =
+        await Team.findById(
+          teamId
+        );
+
+      if (!team) {
+
+        return res.status(404)
+          .json({
+            message:
+              "Team tidak ditemukan",
+          });
+
+      }
+
+      // =========================
+      // Captain Validation
+      // =========================
+
+      const userId =
+        (
+          req.user._id ||
+          req.user.id
+        ).toString();
+
+      if (
+        team.captain.toString() !==
+        userId
+      ) {
+
+        return res.status(403)
+          .json({
+            message:
+              "Hanya captain yang dapat kick member",
+          });
+
+      }
+
+      // =========================
+      // Cannot Kick Captain
+      // =========================
+
+      if (
+        memberId ===
+        team.captain.toString()
+      ) {
+
+        return res.status(400)
+          .json({
+            message:
+              "Captain tidak dapat dihapus",
+          });
+
+      }
+
+      // =========================
+      // Remove Member
+      // =========================
+
+      team.members =
+        team.members.filter(
+          (member) =>
+            member.toString() !==
+            memberId
+        );
+
+      await team.save();
+
+      return res.status(200)
+        .json({
+          message:
+            "Member berhasil dikeluarkan",
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      return res.status(500)
+        .json({
+          message:
+            "Server error",
+        });
 
     }
 

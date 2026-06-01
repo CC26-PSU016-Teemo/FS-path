@@ -232,6 +232,27 @@ const competitionSchema =
     },
 
     // =========================
+    // Edit Request
+    // =========================
+
+    hasPendingEdit: {
+      type: Boolean,
+      default: false,
+    },
+
+    pendingEditData: {
+
+      type: mongoose.Schema.Types.Mixed,
+
+      default: null,
+
+    },
+
+    editRequestedAt: {
+      type: Date,
+    },
+
+    // =========================
     // Relation
     // =========================
 

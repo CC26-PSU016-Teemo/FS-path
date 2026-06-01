@@ -3,6 +3,10 @@ import React, { useEffect, useState } from 'react'
 import { Trash2, Calendar, Trophy, Globe, X, Eye, CheckCircle, XCircle, } from 'lucide-react'
 
 function EventManagement() {
+  const [currentPage, setCurrentPage,] = useState(1);
+
+  const itemsPerPage = 6;
+
   const [competitions, setCompetitions] = useState([])
 
   const [search, setSearch] = useState('')
@@ -70,7 +74,11 @@ function EventManagement() {
             search.toLowerCase()
           )
 
-      const matchStatus = statusFilter === 'all' || comp.status === statusFilter
+      const matchStatus = statusFilter === 'all'
+        ? true
+        : statusFilter === 'pendingEdit'
+          ? comp.hasPendingEdit
+          : comp.status === statusFilter
 
       return (
         matchSearch &&
@@ -78,6 +86,36 @@ function EventManagement() {
       )
 
     })
+
+  // =========================
+  // Pending Edit Competitions
+  // =========================
+
+  // const pendingEditCompetitions =
+  //   filteredCompetitions.filter(
+  //     (competition) =>
+  //       competition.hasPendingEdit
+  //   );
+
+  // =========================
+  // Pagination
+  // =========================
+
+  const totalPages =
+    Math.ceil(
+      filteredCompetitions.length /
+      itemsPerPage
+    );
+
+  const startIndex =
+    (currentPage - 1) *
+    itemsPerPage;
+
+  const paginatedCompetitions =
+    filteredCompetitions.slice(
+      startIndex,
+      startIndex + itemsPerPage
+    );
 
 
 
@@ -94,7 +132,7 @@ function EventManagement() {
       try {
         const response =
           await fetch(
-            `http://localhost:5000/api/competitions/${id}`,
+            `http://localhost:5000/api/competitions/admin/${id}`,
             {
               method: 'DELETE',
 
@@ -141,7 +179,7 @@ function EventManagement() {
         const data = await response.json()
         alert(data.message)
         setCompetitions(
-          filteredCompetitions.map((comp) => {
+          paginatedCompetitions.map((comp) => {
             if (
               comp._id === id
             ) {
@@ -178,7 +216,7 @@ function EventManagement() {
         const data = await response.json()
         alert(data.message)
         setCompetitions(
-          filteredCompetitions.map((comp) => {
+          paginatedCompetitions.map((comp) => {
 
             if (
               comp._id === id
@@ -196,6 +234,7 @@ function EventManagement() {
       }
     }
   const openDetailModal = (competition) => {
+    console.log(competition)
     setSelectedCompetition(competition)
     setShowModal(true)
   }
@@ -281,84 +320,244 @@ function EventManagement() {
 
         </button>
 
+        <button
+          className={`btn-secondary ${statusFilter === 'pendingEdit'
+            ? 'active'
+            : ''
+            }`}
+          onClick={() =>
+            setStatusFilter('pendingEdit')
+          }
+        >
+          Pending Edit
+        </button>
+
       </div>
 
       {
         filteredCompetitions.length > 0 ? (
 
-          <div className="events-grid">
+          <>
 
-            {
-              filteredCompetitions.map((comp) => (
+            <div className="events-grid">
 
-                <div className="glass-card event-card cyan-glow" key={comp._id}>
+              {
+                paginatedCompetitions.map((comp) => (
 
-                  <img src={comp.image} alt={comp.title} className="event-card-banner" />
+                  <div
+                    className="glass-card event-card cyan-glow"
+                    key={comp._id}
+                  >
 
-                  <div className="event-card-body">
+                    <img
+                      src={comp.image}
+                      alt={comp.title}
+                      className="event-card-banner"
+                    />
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                    <div className="event-card-body">
 
-                      <span className="event-card-category">
-                        {comp.category}
-                      </span>
+                      {/* Header */}
 
-                      <span className={`badge ${comp.status === 'accepted' ? 'success' : comp.status === 'rejected' ? 'danger' : 'warning'}`}>
-                        {comp.status}
-                      </span>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          marginBottom: '10px',
+                        }}
+                      >
 
-                    </div>
+                        <span className="event-card-category">
 
-                    <h4 className="event-card-title">
-                      {comp.title}
-                    </h4>
+                          {comp.category}
 
-                    <p className="event-card-desc">
-                      {comp.description}
-                    </p>
+                        </span>
 
-                    <div className="event-meta-list">
+                        <span
+                          className={`badge ${comp.status === 'accepted'
+                            ? 'success'
+                            : comp.status === 'rejected'
+                              ? 'danger'
+                              : 'warning'
+                            }`}
+                        >
 
-                      <div className="event-meta-item">
-                        <Trophy size={14} className="event-meta-icon" />
-                        <span>Prize Pool: <strong>{comp.prizePool}</strong></span>
+                          {comp.status}
+
+                        </span>
+
                       </div>
 
-                      <div className="event-meta-item">
-                        <Calendar size={14} className="event-meta-icon" />
-                        <span>Batas Daftar: <strong style={{ color: 'var(--accent-rose)' }}>{new Date(comp.deadline).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</strong></span>
+                      {/* Title */}
+
+                      <h4 className="event-card-title">
+
+                        {comp.title}
+
+                      </h4>
+
+                      {/* Description */}
+
+                      <p className="event-card-desc">
+
+                        {comp.description}
+
+                      </p>
+
+                      {/* Meta */}
+
+                      <div className="event-meta-list">
+
+                        <div className="event-meta-item">
+
+                          <Trophy
+                            size={14}
+                            className="event-meta-icon"
+                          />
+
+                          <span>
+
+                            Prize Pool:
+                            {' '}
+
+                            <strong>
+
+                              {comp.prizePool}
+
+                            </strong>
+
+                          </span>
+
+                        </div>
+
+                        <div className="event-meta-item">
+
+                          <Calendar
+                            size={14}
+                            className="event-meta-icon"
+                          />
+
+                          <span>
+
+                            Batas Daftar:
+                            {' '}
+
+                            <strong
+                              style={{
+                                color:
+                                  'var(--accent-rose)',
+                              }}
+                            >
+
+                              {
+                                new Date(
+                                  comp.deadline
+                                ).toLocaleDateString(
+                                  'id-ID',
+                                  {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    year: 'numeric',
+                                  }
+                                )
+                              }
+
+                            </strong>
+
+                          </span>
+
+                        </div>
+
+                        <div className="event-meta-item">
+
+                          <Globe
+                            size={14}
+                            className="event-meta-icon"
+                          />
+
+                          <span>
+
+                            Penyelenggara:
+                            {' '}
+
+                            {comp.organizerName}
+
+                          </span>
+
+                        </div>
+
                       </div>
 
-                      <div className="event-meta-item">
-                        <Globe size={14} className="event-meta-icon" />
-                        <span>Penyelenggara: {comp.organizerName}</span>
-                      </div>
+                      {/* Footer */}
 
-                    </div>
+                      <div className="event-card-footer">
 
-                    <div className="event-card-footer">
+                        <span
+                          className={`badge ${comp.registrationFee === 'Free'
+                            ? 'success'
+                            : 'warning'
+                            }`}
+                        >
 
-                      <span className={`badge ${comp.registrationFee === 'Free' ? 'success' : 'warning'}`}>
-                        {comp.registrationFee === 'Free' ? 'Gratis' : `Bayar: ${comp.registrationFee}`}
-                      </span>
+                          {
+                            comp.registrationFee === 'Free'
+                              ? 'Gratis'
+                              : `Bayar: ${comp.registrationFee}`
+                          }
 
-                      <div className="btn-group">
+                        </span>
 
-                        <button className="btn-action" onClick={() => openDetailModal(comp)}>
-                          <Eye size={15} />
-                        </button>
+                        <div className="btn-group">
 
-                        <button className="btn-action edit" onClick={() => handleAccept(comp._id)}>
-                          <CheckCircle size={15} />
-                        </button>
+                          <button
+                            className="btn-action"
+                            onClick={() =>
+                              openDetailModal(comp)
+                            }
+                          >
 
-                        <button className="btn-action warning" onClick={() => handleReject(comp._id)}>
-                          <XCircle size={15} />
-                        </button>
+                            <Eye size={15} />
 
-                        <button className="btn-action delete" onClick={() => handleDelete(comp._id, comp.title)}>
-                          <Trash2 size={15} />
-                        </button>
+                          </button>
+
+                          <button
+                            className="btn-action edit"
+                            onClick={() =>
+                              handleAccept(comp._id)
+                            }
+                          >
+
+                            <CheckCircle size={15} />
+
+                          </button>
+
+                          <button
+                            className="btn-action warning"
+                            onClick={() =>
+                              handleReject(comp._id)
+                            }
+                          >
+
+                            <XCircle size={15} />
+
+                          </button>
+
+                          <button
+                            className="btn-action delete"
+                            onClick={() =>
+                              handleDelete(
+                                comp._id,
+                                comp.title
+                              )
+                            }
+                          >
+
+                            <Trash2 size={15} />
+
+                          </button>
+
+                        </div>
 
                       </div>
 
@@ -366,21 +565,87 @@ function EventManagement() {
 
                   </div>
 
+                ))
+              }
+
+            </div>
+
+            {/* Pagination */}
+
+            {
+              totalPages > 1 && (
+
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    gap: '10px',
+                    marginTop: '2rem',
+                    flexWrap: 'wrap',
+                  }}
+                >
+
+                  {
+                    Array.from({
+                      length: totalPages,
+                    }).map((_, index) => {
+
+                      const page =
+                        index + 1;
+
+                      return (
+
+                        <button
+                          key={page}
+                          onClick={() =>
+                            setCurrentPage(page)
+                          }
+                          className={
+                            currentPage === page
+                              ? 'btn-primary'
+                              : 'btn-secondary'
+                          }
+                        >
+
+                          {page}
+
+                        </button>
+
+                      );
+
+                    })
+                  }
+
                 </div>
 
-              ))
+              )
             }
 
-          </div>
+          </>
 
         ) : (
 
-          <div className="glass-card" style={{ textAlign: 'center', padding: '5rem 1rem', color: 'var(--text-muted)' }}>
+          <div
+            className="glass-card"
+            style={{
+              textAlign: 'center',
+              padding: '5rem 1rem',
+              color: 'var(--text-muted)',
+            }}
+          >
 
-            <Trash2 size={48} style={{ marginBottom: '10px', opacity: 0.3 }} />
+            <Trash2
+              size={48}
+              style={{
+                marginBottom: '10px',
+                opacity: 0.3,
+              }}
+            />
 
             <p>
+
               Belum ada kompetisi tersedia
+
             </p>
 
           </div>
@@ -409,90 +674,142 @@ function EventManagement() {
 
               <div className="modal-body">
 
-                <img
-                  src={selectedCompetition.image}
-                  alt={selectedCompetition.title}
-                  className="event-card-banner"
-                  style={{ marginBottom: '1rem' }}
-                />
+                {/* Banner & Title */}
+                <img src={selectedCompetition.image} alt={selectedCompetition.title} className="event-card-banner mb-4" />
+                <h2 className="text-xl font-bold mb-4">{selectedCompetition.title}</h2>
+                <p className="mb-4">{selectedCompetition.description}</p>
 
-                <h2 style={{ marginBottom: '1rem' }}>
-                  {selectedCompetition.title}
-                </h2>
+                {/* Pending Edit */}
+                {selectedCompetition.hasPendingEdit && selectedCompetition.pendingEditData && (
+                  <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 mb-6">
 
-                <p style={{ marginBottom: '1rem' }}>
-                  {selectedCompetition.description}
-                </p>
+                    <h3 className="text-amber-300 font-bold text-lg mb-4">
+                      Pending Perubahan
+                    </h3>
 
-                <div style={{ display: 'grid', gap: '10px' }}>
+                    <div className="grid gap-4">
 
-                  <p>
-                    <strong>Kategori:</strong> {selectedCompetition.category}
-                  </p>
+                      {Object.entries(selectedCompetition.pendingEditData).map(([key, value]) => {
 
-                  <p>
-                    <strong>Prize Pool:</strong> {selectedCompetition.prizePool}
-                  </p>
+                        const oldValue = selectedCompetition[key];
+                        const newValue = value;
 
-                  <p>
-                    <strong>Penyelenggara:</strong> {selectedCompetition.organizerName}
-                  </p>
+                        const normalizedOld = String(oldValue).trim();
+                        const normalizedNew = String(newValue).trim();
 
-                  <p>
-                    <strong>Email:</strong> {selectedCompetition.organizerEmail}
-                  </p>
+                        if (normalizedOld === normalizedNew) return null;
 
-                  <p>
-                    <strong>Deadline:</strong> {new Date(selectedCompetition.deadline).toLocaleDateString('id-ID')}
-                  </p>
+                        return (
+                          <div key={key} className="p-4 rounded-2xl border border-slate-700 bg-slate-900">
 
+                            <p className="text-slate-300 text-sm capitalize mb-2 font-semibold">
+                              {key}
+                            </p>
+
+                            <div className="mb-3">
+
+                              <p className="text-red-400 text-xs font-bold mb-2">
+                                SEBELUM
+                              </p>
+
+                              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-200 break-words whitespace-pre-wrap">
+                                {typeof oldValue === "object"
+                                  ? JSON.stringify(oldValue, null, 2)
+                                  : String(oldValue)}
+                              </div>
+
+                            </div>
+
+                            <div>
+
+                              <p className="text-emerald-400 text-xs font-bold mb-2">
+                                SESUDAH
+                              </p>
+
+                              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-200 break-words whitespace-pre-wrap">
+                                {typeof newValue === "object"
+                                  ? JSON.stringify(newValue, null, 2)
+                                  : String(newValue)}
+                              </div>
+
+                            </div>
+
+                          </div>
+                        );
+
+                      })}
+
+                    </div>
+
+                    <button
+                      onClick={async () => {
+
+                        try {
+
+                          const res = await fetch(
+                            `http://localhost:5000/api/competitions/accept-edit/${selectedCompetition._id}`,
+                            {
+                              method: "PATCH",
+                              headers: {
+                                Authorization: `Bearer ${localStorage.getItem("token")}`,
+                                "Content-Type": "application/json",
+                              },
+                            }
+                          );
+
+                          const data = await res.json();
+
+                          if (!res.ok) {
+                            throw new Error(data.message);
+                          }
+
+                          alert("Edit accepted!");
+
+                          window.location.reload();
+
+                        } catch (err) {
+
+                          alert(err.message);
+
+                        }
+
+                      }}
+                      className="mt-4 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                    >
+                      Accept Pending Edit
+                    </button>
+
+                  </div>
+                )}
+
+                {/* Other Info */}
+                <div className="grid gap-2">
+                  <p><strong>Kategori:</strong> {selectedCompetition.category}</p>
+                  <p><strong>Prize Pool:</strong> {selectedCompetition.prizePool}</p>
+                  <p><strong>Penyelenggara:</strong> {selectedCompetition.organizerName}</p>
+                  <p><strong>Email:</strong> {selectedCompetition.organizerEmail}</p>
+                  <p><strong>Deadline:</strong> {new Date(selectedCompetition.deadline).toLocaleDateString('id-ID')}</p>
                 </div>
 
-                <div style={{ marginTop: '1.5rem' }}>
-
-                  <h4 style={{ marginBottom: '10px' }}>
-                    Requirements
-                  </h4>
-
-                  <ul>
-
-                    {
-                      selectedCompetition.requirements?.map((item, idx) => (
-                        <li key={idx}>{item}</li>
-                      ))
-                    }
-
+                {/* Requirements */}
+                <div className="mt-4">
+                  <h4 className="font-semibold mb-2">Requirements</h4>
+                  <ul className="list-disc list-inside">
+                    {selectedCompetition.requirements?.map((item, idx) => <li key={idx}>{item}</li>)}
                   </ul>
-
                 </div>
 
-                <div style={{ marginTop: '1.5rem' }}>
-
-                  <h4 style={{ marginBottom: '10px' }}>
-                    Rules
-                  </h4>
-
-                  <ul>
-
-                    {
-                      selectedCompetition.rules?.map((item, idx) => (
-                        <li key={idx}>{item}</li>
-                      ))
-                    }
-
+                {/* Rules */}
+                <div className="mt-4">
+                  <h4 className="font-semibold mb-2">Rules</h4>
+                  <ul className="list-disc list-inside">
+                    {selectedCompetition.rules?.map((item, idx) => <li key={idx}>{item}</li>)}
                   </ul>
-
                 </div>
-
               </div>
-
             </div>
-
           </div>
-
-        )
-      }
-
+        )}
     </div>
   )
 }

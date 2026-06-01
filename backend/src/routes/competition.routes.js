@@ -9,6 +9,10 @@ import {
   rejectCompetition,
   getAllCompetitionsAdmin,
   getRecommendations,
+  getMyCompetitions,
+  requestEditCompetition,
+  acceptPendingEdit,
+  deleteCompetitionByCreator,
 } from "../controllers/competition.controller.js"
 
 import { upload } from "../middleware/upload.middleware.js"
@@ -40,6 +44,12 @@ router.get("/", getCompetitions)
 
 router.get("/recommendation", authMiddleware, getRecommendations);
 
+router.get(
+  "/my",
+  authMiddleware,
+  getMyCompetitions
+);
+
 
 router.get(
   "/admin/all",
@@ -48,14 +58,41 @@ router.get(
   getAllCompetitionsAdmin
 )
 
+router.patch(
+  "/request-edit/:id",
+  authMiddleware,
+  requestEditCompetition
+);
+
+router.patch(
+  "/accept-edit/:id",
+  authMiddleware,
+  adminOnly,
+  acceptPendingEdit
+);
+
 router.get("/:id", getCompetitionById)
+
+// =========================
+// Delete Competition By Creator
+// =========================
 
 router.delete(
   "/:id",
   authMiddleware,
+  deleteCompetitionByCreator
+);
+
+// =========================
+// Delete Competition By Admin
+// =========================
+
+router.delete(
+  "/admin/:id",
+  authMiddleware,
   adminOnly,
   deleteCompetition
-)
+);
 
 router.patch(
   "/accept/:id",

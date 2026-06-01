@@ -74,7 +74,7 @@ export default function FAQSection({
                 placeholder={`Pertanyaan ${
                   index + 1
                 }`}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-green-500"
+                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-blue-200"
               />
             </div>
 
@@ -94,7 +94,7 @@ export default function FAQSection({
                 }
                 placeholder="Masukkan jawaban"
                 rows={4}
-                className="w-full rounded-xl border border-gray-300 p-4 outline-none focus:ring-2 focus:ring-green-500"
+                className="w-full rounded-xl border border-gray-300 p-4 outline-none focus:ring-2 focus:ring-blue-200"
               />
             </div>
 

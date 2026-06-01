@@ -4,16 +4,32 @@ import {
 
 import TeamMemberItem from "./TeamMemberItem";
 
-function TeamMembersCard({ team }) {
+function TeamMembersCard({ team, currentUser, onKickMember, }) {
+
+  // =========================
+  // Members
+  // =========================
 
   const members =
     team.members || [];
+
+  // =========================
+  // Captain Check
+  // =========================
+
+  const isCurrentUserCaptain =
+    currentUser?.id ===
+    team.captain?._id;
+
+  // =========================
 
   return (
 
     <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
 
+      {/* ========================= */}
       {/* Header */}
+      {/* ========================= */}
 
       <div className="flex items-center justify-between mb-6">
 
@@ -42,7 +58,8 @@ function TeamMembersCard({ team }) {
                 members.length
               }
 
-              {' '}
+              {" "}
+
               anggota aktif di workspace
 
             </p>
@@ -53,7 +70,9 @@ function TeamMembersCard({ team }) {
 
       </div>
 
+      {/* ========================= */}
       {/* Members List */}
+      {/* ========================= */}
 
       {
         members.length > 0 ? (
@@ -63,16 +82,40 @@ function TeamMembersCard({ team }) {
             {
               members.map((member) => {
 
+                // =========================
+                // Captain Check
+                // =========================
+
                 const isCaptain =
                   member._id ===
                   team.captain?._id;
+
+                // =========================
+                // Can Kick
+                // =========================
+
+                const canKick =
+
+                  isCurrentUserCaptain &&
+
+                  !isCaptain;
 
                 return (
 
                   <TeamMemberItem
                     key={member._id}
+
                     member={member}
+
                     isCaptain={isCaptain}
+
+                    canKick={canKick}
+
+                    onKick={() =>
+                      onKickMember?.(
+                        member._id
+                      )
+                    }
                   />
 
                 );

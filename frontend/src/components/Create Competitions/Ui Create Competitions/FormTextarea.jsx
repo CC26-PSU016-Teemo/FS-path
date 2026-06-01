@@ -34,8 +34,9 @@ export default function FormTextarea({
           outline-none
           transition
           resize-none
-          focus:border-green-500
-          focus:ring-2 focus:ring-green-500/20
+          focus:ring-blue-200
+          focus:ring-2 
+          
           disabled:cursor-not-allowed
           disabled:bg-gray-100
           disabled:text-gray-500

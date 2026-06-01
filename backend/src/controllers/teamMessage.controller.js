@@ -107,6 +107,52 @@ export const sendTeamMessage =
         });
 
       }
+      // =========================
+      // Current User
+      // =========================
+
+      const currentUserId =
+        (
+          req.user._id ||
+          req.user.id
+        ).toString();
+
+      // =========================
+      // Captain Check
+      // =========================
+
+      const isCaptain =
+        team.captain
+          .toString() ===
+        currentUserId;
+
+      // =========================
+      // Member Check
+      // =========================
+
+      const isMember =
+        team.members.some(
+          (memberId) =>
+            memberId.toString() ===
+            currentUserId
+        );
+
+      // =========================
+      // Authorization
+      // =========================
+
+      if (
+        !isCaptain &&
+        !isMember
+      ) {
+
+        return res.status(403)
+          .json({
+            message:
+              "Anda bukan anggota team ini",
+          });
+
+      }
 
       if (
         !text?.trim()
@@ -128,7 +174,7 @@ export const sendTeamMessage =
             teamId,
 
           sender:
-            req.user.id,
+            currentUserId,
 
           text,
 

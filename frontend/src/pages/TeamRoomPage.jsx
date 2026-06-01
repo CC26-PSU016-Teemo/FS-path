@@ -5,6 +5,7 @@ import {
 
 import {
   useParams,
+  useNavigate,
 } from "react-router-dom";
 
 import socket from "../socket";
@@ -21,6 +22,13 @@ function TeamRoomPage() {
 
   const { id: teamId } =
     useParams();
+
+  const navigate =
+    useNavigate();
+
+  // =========================
+  // State
+  // =========================
 
   const [team, setTeam] =
     useState(null);
@@ -181,16 +189,24 @@ function TeamRoomPage() {
 
   useEffect(() => {
 
-    if (!teamId) return;
+    if (!teamId) {
 
-    // join room
+      return;
+
+    }
+
+    // =========================
+    // Join Room
+    // =========================
 
     socket.emit(
       "join-team",
       teamId
     );
 
-    // receive realtime message
+    // =========================
+    // Receive Realtime Message
+    // =========================
 
     const handleReceiveMessage =
       (message) => {
@@ -280,11 +296,153 @@ function TeamRoomPage() {
 
         }
 
-        // realtime handled by backend socket
+      } catch (error) {
+
+        console.log(error);
+
+      }
+
+    };
+
+  // =========================
+  // Delete Team
+  // =========================
+
+  const handleDeleteTeam =
+    async () => {
+
+      try {
+
+        const token =
+          localStorage.getItem(
+            "token"
+          );
+
+        const response =
+          await fetch(
+            `http://localhost:5000/api/team/${teamId}`,
+            {
+
+              method: "DELETE",
+
+              headers: {
+
+                Authorization:
+                  `Bearer ${token}`,
+
+              },
+
+            }
+          );
+
+        const result =
+          await response.json();
+
+        if (!response.ok) {
+
+          throw new Error(
+            result.message ||
+            "Failed delete team"
+          );
+
+        }
+
+        alert(
+          "Team berhasil dihapus"
+        );
+
+        navigate("/dashboard");
 
       } catch (error) {
 
         console.log(error);
+
+        alert(error.message);
+
+      }
+
+    };
+
+  // =========================
+  // Kick Member
+  // =========================
+
+  const handleKickMember =
+    async (memberId) => {
+
+      const confirmKick =
+        window.confirm(
+          "Yakin ingin mengeluarkan anggota ini?"
+        );
+
+      if (!confirmKick) {
+
+        return;
+
+      }
+
+      try {
+
+        const token =
+          localStorage.getItem(
+            "token"
+          );
+
+        const response =
+          await fetch(
+            `http://localhost:5000/api/team/kick/${teamId}/${memberId}`,
+            {
+
+              method: "PATCH",
+
+              headers: {
+
+                Authorization:
+                  `Bearer ${token}`,
+
+              },
+
+            }
+          );
+
+        const result =
+          await response.json();
+
+        if (!response.ok) {
+
+          throw new Error(
+            result.message ||
+            "Failed kick member"
+          );
+
+        }
+
+        // =========================
+        // Update Local State
+        // =========================
+
+        setTeam((prev) => ({
+
+          ...prev,
+
+          members:
+            prev.members.filter(
+              (member) =>
+                member._id !==
+                memberId
+            ),
+
+        }));
+
+        alert(
+          "Anggota berhasil dikeluarkan"
+        );
+
+      } catch (error) {
+
+        console.log(error);
+
+        alert(error.message);
 
       }
 
@@ -304,7 +462,7 @@ function TeamRoomPage() {
 
         <div className="max-w-5xl mx-auto px-6 py-24 text-center">
 
-          <div className="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-6"></div>
+          <div className="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-6" />
 
           <h2 className="text-2xl font-bold text-slate-800">
 
@@ -360,6 +518,77 @@ function TeamRoomPage() {
 
   }
 
+  // =========================
+  // Captain Check
+  // =========================
+
+  const isCaptain =
+    currentUser?.id ===
+    team.captain?._id;
+
+  // =========================
+  // Leave Team
+  // =========================
+
+  const handleLeaveTeam =
+    async () => {
+
+      try {
+
+        const token =
+          localStorage.getItem(
+            "token"
+          );
+
+        const response =
+          await fetch(
+            `http://localhost:5000/api/team/leave/${teamId}`,
+            {
+
+              method: "PATCH",
+
+              headers: {
+
+                Authorization:
+                  `Bearer ${token}`,
+
+              },
+
+            }
+          );
+
+        const result =
+          await response.json();
+
+        if (!response.ok) {
+
+          throw new Error(
+            result.message ||
+            "Failed leave team"
+          );
+
+        }
+
+        alert(
+          "Berhasil keluar dari team"
+        );
+
+        navigate("/dashboard");
+
+      } catch (error) {
+
+        console.log(error);
+
+        alert(error.message);
+
+      }
+
+    };
+
+  // =========================
+  // Render
+  // =========================
+
   return (
 
     <div className="min-h-screen bg-slate-50">
@@ -372,6 +601,9 @@ function TeamRoomPage() {
 
       <TeamRoomHero
         team={team}
+        isCaptain={isCaptain}
+        onDeleteTeam={handleDeleteTeam}
+        onLeaveTeam={handleLeaveTeam}
       />
 
       {/* Main Layout */}
@@ -384,6 +616,8 @@ function TeamRoomPage() {
 
           <TeamMembersCard
             team={team}
+            currentUser={currentUser}
+            onKickMember={handleKickMember}
           />
 
         </div>
