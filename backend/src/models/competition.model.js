@@ -1,147 +1,260 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
+
+// =========================
+// FAQ Schema
+// =========================
 
 const faqSchema = new mongoose.Schema({
+
   question: {
     type: String,
     required: true,
+    trim: true,
   },
 
   answer: {
     type: String,
     required: true,
-  },
-})
-
-const competitionSchema = new mongoose.Schema({
-  title: {
-    type: String,
-    required: true,
+    trim: true,
   },
 
-  category: {
-    type: String,
-    required: true,
-  },
+});
 
-  description: {
-    type: String,
-    required: true,
-  },
+// =========================
+// Competition Schema
+// =========================
 
-  image: {
-    type: String,
-    required: true,
-  },
+const competitionSchema =
+  new mongoose.Schema({
 
-  tags: [{
-    type: String,
-  }],
+    // =========================
+    // Basic Information
+    // =========================
 
-  deadline: {
-    type: Date,
-    required: true,
-  },
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-  startDate: {
-    type: Date,
-    required: true,
-  },
+    category: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-  endDate: {
-    type: Date,
-    required: true,
-  },
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-  announcementDate: {
-    type: Date,
-    required: true,
-  },
+    image: {
+      type: String,
+      required: true,
+    },
 
-  registrationFee: {
-    type: String,
-    default: 'Free',
-  },
+    // =========================
+    // Competition Timeline
+    // =========================
 
-  prizePool: {
-    type: String,
-    required: true,
-  },
+    deadline: {
+      type: Date,
+      required: true,
+    },
 
-  status: {
-    type: String,
-    enum: ['pending', 'accepted', 'rejected'],
-    default: 'pending',
-  },
+    startDate: {
+      type: Date,
+      required: true,
+    },
 
-  prizeDetails: {
-    type: String,
-  },
+    endDate: {
+      type: Date,
+      required: true,
+    },
 
-  teamType: {
-    type: String,
-    enum: ['solo', 'team'],
-    required: true,
-  },
+    announcementDate: {
+      type: Date,
+      required: true,
+    },
 
-  minMembers: {
-    type: Number,
-    default: 1,
-  },
+    // =========================
+    // Competition Info
+    // =========================
 
-  maxMembers: {
-    type: Number,
-    default: 1,
-  },
+    academicLevel: {
+      type: String,
 
-  requirements: [{
-    type: String,
-  }],
+      enum: [
+        "TK",
+        "SD",
+        "SMP",
+        "SMA",
+        "Mahasiswa",
+        "Umum",
+      ],
 
-  rules: [{
-    type: String,
-  }],
+      required: true,
+    },
 
-  organizerName: {
-    type: String,
-    required: true,
-  },
+    competitionMode: {
+      type: String,
 
-  organizerEmail: {
-    type: String,
-    required: true,
-  },
+      enum: [
+        "online",
+        "offline",
+        "online & offline",
+      ],
 
-  organizerWhatsapp: {
-    type: String,
-  },
+      required: true,
+    },
 
-  organizerWebsite: {
-    type: String,
-  },
+    teamType: {
+      type: String,
 
-  organizerInstagram: {
-    type: String,
-  },
+      enum: [
+        "individual",
+        "team",
+      ],
 
-  organizerDescription: {
-    type: String,
-  },
+      required: true,
+    },
 
-  organizerLogo: {
-    type: String,
-  },
+    minMembers: {
+      type: Number,
+      default: 1,
+    },
 
-  faqs: [faqSchema],
+    maxMembers: {
+      type: Number,
+      default: 1,
+    },
 
-  createdBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true,
-  },
-}, {
-  timestamps: true,
-})
+    // =========================
+    // Fee & Prize
+    // =========================
 
-const Competition = mongoose.model('Competition', competitionSchema)
+    currency: {
+      type: String,
+      enum: ["IDR", "USD"],
+      default: "IDR",
+    },
 
-export default Competition
+    registrationFee: {
+      type: Number,
+      default: 0,
+    },
+
+    prizePool: {
+      type: Number,
+      required: true,
+    },
+    prizeDetails: {
+      type: String,
+      trim: true,
+    },
+
+    // =========================
+    // Requirements & Rules
+    // =========================
+
+    requirements: [{
+      type: String,
+      trim: true,
+    }],
+
+    rules: [{
+      type: String,
+      trim: true,
+    }],
+
+    // =========================
+    // Organizer Information
+    // =========================
+
+    organizerName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    organizerEmail: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    organizerWhatsapp: {
+      type: String,
+      trim: true,
+    },
+
+    organizerWebsite: {
+      type: String,
+      trim: true,
+    },
+
+    organizerInstagram: {
+      type: String,
+      trim: true,
+    },
+
+    organizerDescription: {
+      type: String,
+      trim: true,
+    },
+
+    organizerLogo: {
+      type: String,
+      trim: true,
+    },
+
+    // =========================
+    // FAQ
+    // =========================
+
+    faqs: [faqSchema],
+
+    // =========================
+    // Status
+    // =========================
+
+    status: {
+      type: String,
+
+      enum: [
+        "pending",
+        "accepted",
+        "rejected",
+      ],
+
+      default: "pending",
+    },
+
+    // =========================
+    // Relation
+    // =========================
+
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+  }, {
+
+    timestamps: true,
+
+  });
+
+// =========================
+// Model
+// =========================
+
+const Competition =
+  mongoose.model(
+    "Competition",
+    competitionSchema
+  );
+
+export default Competition;

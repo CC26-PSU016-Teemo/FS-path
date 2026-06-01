@@ -1,51 +1,48 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import {
-  useNavigate,
-} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+
+import Navbar from "../components/Navbar";
 
 import HeroSection from "../components/Competitions/HeroSection";
+
 import SectionHeader from "../components/Competitions/SectionHeader";
+
 import CategoryFilter from "../components/Competitions/CategoryFilter";
+
 import CompetitionCard from "../components/Competitions/CompetitionCard";
-import Navbar from "../components/Navbar";
 
 function CompetitionPage() {
 
-  const navigate =
-    useNavigate();
+  const navigate = useNavigate();
 
   // =========================
   // State
   // =========================
 
-  const [
-    competitions,
-    setCompetitions,
-  ] = useState([]);
+  const [competitions, setCompetitions] =
+    useState([]);
 
-  const [
-    recommendations,
-    setRecommendations,
-  ] = useState([]);
+  const [recommendations, setRecommendations] =
+    useState([]);
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [
-    search,
-    setSearch,
-  ] = useState("");
+  const [search, setSearch] =
+    useState("");
 
-  const [
-    activeCategory,
-    setActiveCategory,
-  ] = useState("Semua");
+  const [activeCategory, setActiveCategory] =
+    useState("Semua");
+
+  // =========================
+  // Pagination
+  // =========================
+
+  const [currentPage, setCurrentPage] =
+    useState(1);
+
+  const competitionsPerPage = 6;
 
   // =========================
   // Fetch Data
@@ -75,7 +72,7 @@ function CompetitionPage() {
           );
 
           // =========================
-          // Fetch AI Recommendations
+          // Fetch Recommendations
           // =========================
 
           const recommendationResponse =
@@ -93,8 +90,7 @@ function CompetitionPage() {
             await recommendationResponse.json();
 
           setRecommendations(
-            recommendationData
-              ?.recommendations
+            recommendationData?.recommendations
               ?.recommendations || []
           );
 
@@ -103,6 +99,7 @@ function CompetitionPage() {
           console.log(error);
 
           setCompetitions([]);
+
           setRecommendations([]);
 
         } finally {
@@ -126,18 +123,16 @@ function CompetitionPage() {
     "Semua",
 
     ...new Set(
-
       (competitions || []).flatMap(
         (competition) =>
           competition.category || []
       )
-
     ),
 
   ];
 
   // =========================
-  // Filter Competition
+  // Filter Competitions
   // =========================
 
   const filtered =
@@ -145,7 +140,6 @@ function CompetitionPage() {
       (competition) => {
 
         const matchCategory =
-
           activeCategory === "Semua" ||
 
           competition.category?.includes(
@@ -177,21 +171,53 @@ function CompetitionPage() {
       }
     );
 
+  // =========================
+  // Pagination Logic
+  // =========================
+
+  const totalPages =
+    Math.ceil(
+      filtered.length /
+      competitionsPerPage
+    );
+
+  const startIndex =
+    (currentPage - 1) *
+    competitionsPerPage;
+
+  const paginatedCompetitions =
+    filtered.slice(
+      startIndex,
+      startIndex +
+      competitionsPerPage
+    );
+
+  // =========================
+  // Render
+  // =========================
+
   return (
 
     <>
+
       <Navbar />
 
       <div className="min-h-screen font-sans bg-slate-50">
 
+        {/* ========================= */}
         {/* Hero */}
+        {/* ========================= */}
 
         <HeroSection
           searchValue={search}
-          onSearchChange={setSearch}
-        />
+          onSearchChange={(value) => {
+            setSearch(value);
+            setCurrentPage(1);
+          }} />
 
+        {/* ========================= */}
         {/* Main */}
+        {/* ========================= */}
 
         <main className="max-w-7xl mx-auto px-6 py-10">
 
@@ -220,51 +246,26 @@ function CompetitionPage() {
 
                 </div>
 
-                <div className="
-                  grid grid-cols-1
-                  sm:grid-cols-2
-                  lg:grid-cols-3
-                  gap-6
-                ">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
                   {
                     recommendations.map(
-                      (
-                        competition,
-                        index
-                      ) => (
+                      (competition, index) => (
 
                         <div
                           key={index}
-                          className="
-                            bg-white
-                            border border-indigo-100
-                            rounded-3xl
-                            p-6
-                            shadow-sm
-                            hover:shadow-lg
-                            transition
-                          "
+                          className="bg-white border border-indigo-100 rounded-3xl p-6 shadow-sm hover:shadow-lg transition"
                         >
 
                           <div className="flex items-center justify-between mb-4">
 
-                            <span className="
-                              text-xs font-semibold
-                              bg-indigo-100
-                              text-indigo-700
-                              px-3 py-1
-                              rounded-full
-                            ">
+                            <span className="text-xs font-semibold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
 
                               AI Match
 
                             </span>
 
-                            <span className="
-                              text-sm font-bold
-                              text-indigo-600
-                            ">
+                            <span className="text-sm font-bold text-indigo-600">
 
                               {
                                 (
@@ -276,16 +277,9 @@ function CompetitionPage() {
 
                           </div>
 
-                          <h3 className="
-                            text-lg font-bold
-                            text-slate-800
-                            leading-snug
-                            mb-3
-                          ">
+                          <h3 className="text-lg font-bold text-slate-800 leading-snug mb-3">
 
-                            {
-                              competition.Judul
-                            }
+                            {competition.Judul}
 
                           </h3>
 
@@ -293,24 +287,22 @@ function CompetitionPage() {
 
                             <p className="text-sm text-slate-500">
 
-                              🏢 {
-                                competition.Penyelenggara
-                              }
+                              🏢 {competition.Penyelenggara}
 
                             </p>
 
                             <p className="text-sm text-slate-500">
 
-                              🎓 {
-                                competition.Jenjang
-                              }
+                              🎓 {competition.Jenjang}
 
                             </p>
 
                             <p className="text-sm text-slate-500">
 
-                              💰 Rp {
-                                competition.Biaya_Rata_Rata?.toLocaleString()
+                              💰 Rp{" "}
+                              {
+                                competition.Biaya_Rata_Rata
+                                  ?.toLocaleString()
                               }
 
                             </p>
@@ -342,16 +334,20 @@ function CompetitionPage() {
           <CategoryFilter
             categories={categories}
             active={activeCategory}
-            onSelect={setActiveCategory}
+            onSelect={(category) => {
+              setActiveCategory(category);
+              setCurrentPage(1);
+            }}
           />
+
+          {/* ========================= */}
+          {/* Loading */}
+          {/* ========================= */}
 
           {
             loading ? (
 
-              <div className="
-                text-center py-20
-                text-slate-400
-              ">
+              <div className="text-center py-20 text-slate-400">
 
                 Loading competitions...
 
@@ -359,40 +355,127 @@ function CompetitionPage() {
 
             ) : filtered.length > 0 ? (
 
-              <div className="
-                grid grid-cols-1
-                sm:grid-cols-2
-                lg:grid-cols-3
-                gap-6
-              ">
+              <>
+
+                {/* ========================= */}
+                {/* Competition Grid */}
+                {/* ========================= */}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                  {
+                    paginatedCompetitions.map(
+                      (competition) => (
+
+                        <CompetitionCard
+                          key={competition._id}
+                          competition={competition}
+                          onDetail={() =>
+                            navigate(
+                              `/competitions/${competition._id}`
+                            )
+                          }
+                        />
+
+                      )
+                    )
+                  }
+
+                </div>
+
+                {/* ========================= */}
+                {/* Pagination */}
+                {/* ========================= */}
 
                 {
-                  filtered.map(
-                    (competition) => (
+                  totalPages > 1 && (
 
-                      <CompetitionCard
-                        key={competition._id}
-                        competition={competition}
-                        onDetail={() =>
-                          navigate(
-                            `/competitions/${competition._id}`
+                    <div className="flex flex-wrap justify-center items-center gap-3 mt-12">
+
+                      {/* Prev */}
+
+                      <button
+                        onClick={() =>
+                          setCurrentPage(
+                            (prev) =>
+                              Math.max(
+                                prev - 1,
+                                1
+                              )
                           )
                         }
-                      />
+                        disabled={currentPage === 1}
+                        className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 disabled:opacity-50 disabled:hover:bg-white"
+                      >
 
-                    )
+                        Prev
+
+                      </button>
+
+                      {/* Pages */}
+
+                      {
+                        Array.from({
+                          length: totalPages,
+                        }).map((_, index) => {
+
+                          const page =
+                            index + 1;
+
+                          return (
+
+                            <button
+                              key={page}
+                              onClick={() =>
+                                setCurrentPage(page)
+                              }
+                              className={`px-4 py-2 rounded-xl transition ${currentPage === page
+                                ? "bg-indigo-500 text-white"
+                                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                                }`}
+                            >
+
+                              {page}
+
+                            </button>
+
+                          );
+
+                        })
+                      }
+
+                      {/* Next */}
+
+                      <button
+                        onClick={() =>
+                          setCurrentPage(
+                            (prev) =>
+                              Math.min(
+                                prev + 1,
+                                totalPages
+                              )
+                          )
+                        }
+                        disabled={
+                          currentPage === totalPages
+                        }
+                        className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 disabled:opacity-50 disabled:hover:bg-white"
+                      >
+
+                        Next
+
+                      </button>
+
+                    </div>
+
                   )
                 }
 
-              </div>
+              </>
 
             ) : (
 
-              <div className="
-                text-center py-20
-                text-slate-400
-                text-base
-              ">
+              <div className="text-center py-20 text-slate-400 text-base">
 
                 Tidak ada kompetisi yang sesuai filter.
 
@@ -406,6 +489,7 @@ function CompetitionPage() {
       </div>
 
     </>
+
   );
 
 }

@@ -4,8 +4,8 @@ import FormSelect from "./Ui Create Competitions/FormSelect";
 
 const teamTypeOptions = [
   {
-    label: "Solo",
-    value: "solo",
+    label: "individual",
+    value: "individual",
   },
   {
     label: "Tim",
@@ -49,7 +49,7 @@ export default function TeamSection({
               e.target.value
             )
           }
-          disabled={formData.teamType === "solo"}
+          disabled={formData.teamType === "individual"}
         />
 
         <FormInput
@@ -63,7 +63,7 @@ export default function TeamSection({
               e.target.value
             )
           }
-          disabled={formData.teamType === "solo"}
+          disabled={formData.teamType === "individual"}
         />
       </div>
     </SectionCard>
