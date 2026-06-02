@@ -90,8 +90,7 @@ function CompetitionPage() {
             await recommendationResponse.json();
 
           setRecommendations(
-            recommendationData?.recommendations
-              ?.recommendations || []
+            recommendationData?.recommendations || []
           );
 
         } catch (error) {
@@ -222,106 +221,135 @@ function CompetitionPage() {
         <main className="max-w-7xl mx-auto px-6 py-10">
 
           {/* ========================= */}
-          {/* AI Recommendation */}
-          {/* ========================= */}
+{/* AI Recommendation */}
+{/* ========================= */}
 
-          {
-            recommendations.length > 0 && (
+{
+  recommendations.length > 0 && (
 
-              <section className="mb-16">
+    <section className="mb-16">
 
-                <div className="mb-8">
+      <div className="mb-8">
 
-                  <h2 className="text-3xl font-bold text-slate-900">
+        <h2 className="text-3xl font-bold text-slate-900">
 
-                    Recommended For You ✨
+          Recommended For You ✨
 
-                  </h2>
+        </h2>
 
-                  <p className="text-slate-500 mt-2">
+        <p className="text-slate-500 mt-2">
 
-                    Kompetisi rekomendasi AI berdasarkan preferensi akunmu.
+          Kompetisi rekomendasi AI berdasarkan preferensi akunmu.
 
-                  </p>
+        </p>
 
-                </div>
+      </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                  {
-                    recommendations.map(
-                      (competition, index) => (
+        {
+          recommendations.map(
+            (competition) => (
 
-                        <div
-                          key={index}
-                          className="bg-white border border-indigo-100 rounded-3xl p-6 shadow-sm hover:shadow-lg transition"
-                        >
+              <div
+                key={competition._id}
+                className="bg-white border border-indigo-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition"
+              >
 
-                          <div className="flex items-center justify-between mb-4">
+                <img
+                  src={competition.image}
+                  alt={competition.title}
+                  className="w-full h-48 object-cover"
+                />
 
-                            <span className="text-xs font-semibold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
+                <div className="p-6">
 
-                              AI Match
+                  <div className="flex items-center justify-between mb-4">
 
-                            </span>
+                    <span className="text-xs font-semibold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
 
-                            <span className="text-sm font-bold text-indigo-600">
+                      AI Match
 
-                              {
-                                (
-                                  competition.score * 100
-                                ).toFixed(1)
-                              }%
+                    </span>
 
-                            </span>
+                    <span className="text-sm font-bold text-indigo-600">
 
-                          </div>
+                      {
+                        (
+                          competition.score * 100
+                        ).toFixed(1)
+                      }%
 
-                          <h3 className="text-lg font-bold text-slate-800 leading-snug mb-3">
+                    </span>
 
-                            {competition.Judul}
+                  </div>
 
-                          </h3>
+                  <h3 className="text-lg font-bold text-slate-800 leading-snug mb-3">
 
-                          <div className="space-y-2 mb-5">
+                    {competition.title}
 
-                            <p className="text-sm text-slate-500">
+                  </h3>
 
-                              🏢 {competition.Penyelenggara}
+                  <div className="space-y-2 mb-5">
 
-                            </p>
+                    <p className="text-sm text-slate-500">
 
-                            <p className="text-sm text-slate-500">
+                      🏷️ {competition.category}
 
-                              🎓 {competition.Jenjang}
+                    </p>
 
-                            </p>
+                    <p className="text-sm text-slate-500">
 
-                            <p className="text-sm text-slate-500">
+                      🏢 {competition.organizerName}
 
-                              💰 Rp{" "}
-                              {
-                                competition.Biaya_Rata_Rata
-                                  ?.toLocaleString()
-                              }
+                    </p>
 
-                            </p>
+                    <p className="text-sm text-slate-500">
 
-                          </div>
+                      🎓 {competition.academicLevel}
 
-                        </div>
+                    </p>
 
+                    <p className="text-sm text-slate-500">
+
+                      💰 Rp{" "}
+
+                      {
+                        competition.registrationFee
+                          ?.toLocaleString()
+                      }
+
+                    </p>
+
+                  </div>
+
+                  <button
+                    onClick={() =>
+                      navigate(
+                        `/competitions/${competition._id}`
                       )
-                    )
-                  }
+                    }
+                    className="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3 rounded-2xl transition"
+                  >
+
+                    Lihat Detail
+
+                  </button>
 
                 </div>
 
-              </section>
+              </div>
 
             )
-          }
+          )
+        }
 
+      </div>
+
+    </section>
+
+  )
+}
           {/* ========================= */}
           {/* Competition List */}
           {/* ========================= */}

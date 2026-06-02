@@ -1,5 +1,6 @@
 import Competition from '../models/competition.model.js'
 import cloudinary from '../config/cloudinary.js'
+import User from "../models/user.model.js";
 
 export const createCompetition = async (req, res) => {
 
@@ -328,12 +329,15 @@ export const getRecommendations =
       // =========================
       // User
       // =========================
+      console.log(req.user);
 
       const user =
-        req.user;
+        await User.findById(
+          req.user.id
+        );
 
       const preferences =
-        user.preferences || [];
+        user?.preferences || [];
 
       // =========================
       // Preferences Mapping
@@ -358,6 +362,9 @@ export const getRecommendations =
         "Statistika/Data":
           "Domain_Teknologi",
 
+        Infografis:
+          "Domain_Teknologi",
+
         // Creative
 
         Desain:
@@ -373,6 +380,9 @@ export const getRecommendations =
           "Domain_Seni_Kreatif",
 
         "Videografi/Film":
+          "Domain_Seni_Kreatif",
+
+        Seni:
           "Domain_Seni_Kreatif",
 
         // Business
@@ -459,9 +469,36 @@ export const getRecommendations =
               mappedField
             ] = 1;
 
+          } else {
+
+            userProfile[
+              "Domain_Umum_Lainnya"
+            ] = 1;
+
           }
 
         }
+      );
+
+      // =========================
+      // Competitions
+      // =========================
+
+      const competitions =
+        await Competition.find({
+          status: "accepted",
+        });
+
+      // =========================
+      // Debug
+      // =========================
+
+      console.log(
+        preferences
+      );
+
+      console.log(
+        userProfile
       );
 
       // =========================
@@ -487,6 +524,8 @@ export const getRecommendations =
               user_profile:
                 userProfile,
 
+              competitions,
+
               n: 5,
 
             }),
@@ -497,10 +536,12 @@ export const getRecommendations =
       const data =
         await response.json();
 
+      console.log(data);
+
       res.status(200).json({
 
         recommendations:
-          data,
+          data.recommendations,
 
       });
 
@@ -859,7 +900,7 @@ export const acceptPendingEdit =
 
   };
 
-  export const deleteCompetitionByCreator =
+export const deleteCompetitionByCreator =
   async (req, res) => {
 
     try {

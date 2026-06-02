@@ -13,7 +13,6 @@ import tensorflow as tf
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "teemo_model.keras"
 SCALER_PATH = BASE_DIR / "scaler.pkl"
-DATA_PATH = BASE_DIR / "hasil_feature.csv"
 
 feature_cols = [
     "Biaya_Rata_Rata",
@@ -28,8 +27,16 @@ feature_cols = [
     "Is_Offline",
 ]
 
-OUTPUT_COLS = ["Judul", "Jenjang", "Penyelenggara", "Biaya_Rata_Rata"]
-competitions_df = pd.read_csv(DATA_PATH).dropna(subset=feature_cols).reset_index(drop=True)
+OUTPUT_COLS = [
+    "_id",
+    "title",
+    "category",
+    "image",
+    "deadline",
+    "academicLevel",
+    "organizerName",
+    "registrationFee",
+]
 
 
 class CosineSimilarityLayer(tf.keras.layers.Layer):
@@ -41,66 +48,166 @@ class CosineSimilarityLayer(tf.keras.layers.Layer):
 
 
 @lru_cache(maxsize=1)
-def _load_artifacts() -> tuple[tf.keras.Model, Any, np.ndarray]:
+def _load_artifacts() -> tuple[tf.keras.Model, Any]:
     model = tf.keras.models.load_model(
         MODEL_PATH,
         compile=False,
-        custom_objects={"CosineSimilarityLayer": CosineSimilarityLayer},
+        custom_objects={
+            "CosineSimilarityLayer":
+            CosineSimilarityLayer
+        },
     )
+
     with open(SCALER_PATH, "rb") as f:
         scaler = pickle.load(f)
-    event_features = scaler.transform(competitions_df[feature_cols]).astype(np.float32)
-    return model, scaler, event_features
+
+    return model, scaler
+
+
+def convert_competitions_to_df(
+    competitions: list[dict]
+) -> pd.DataFrame:
+
+    rows = []
+
+    for comp in competitions:
+
+        category = comp.get("category", "")
+        mode = comp.get("competitionMode", "")
+        academic = comp.get("academicLevel", "")
+
+        row = {
+
+            "Biaya_Rata_Rata":
+                comp.get(
+                    "registrationFee",
+                    0
+                ),
+
+            "Domain_Akademik":
+                1 if category in [
+                    "Olimpiade",
+                    "Paper",
+                    "Esai",
+                    "Karya Tulis Ilmiah",
+                ] else 0,
+
+            "Domain_Bisnis_Karir":
+                1 if category in [
+                    "Bisnis",
+                    "Trading",
+                    "Pajak",
+                    "Keuangan",
+                ] else 0,
+
+            "Domain_Olahraga_E-Sport":
+                1 if category in [
+                    "E-sport",
+                    "Olahraga",
+                ] else 0,
+
+            "Domain_Seni_Kreatif":
+                1 if category in [
+                    "Desain",
+                    "Fotografi",
+                    "Musik",
+                    "Poster",
+                    "Videografi/Film",
+                ] else 0,
+
+            "Domain_Teknologi":
+                1 if category in [
+                    "IT",
+                    "Robot",
+                    "UI/UX",
+                    "Teknik",
+                    "Statistika/Data",
+                ] else 0,
+
+            "Domain_Umum_Lainnya":
+                1 if category in [
+                    "Lainnya",
+                    "Seminar",
+                    "Pelatihan",
+                ] else 0,
+
+            "Jenjang_Encoded":
+                {
+                    "TK": 0,
+                    "SD": 1,
+                    "SMP": 2,
+                    "SMA": 3,
+                    "Mahasiswa": 4,
+                    "Umum": 5,
+                }.get(academic, 5),
+
+            "Is_Online":
+                1 if mode in [
+                    "online",
+                    "online & offline",
+                ] else 0,
+
+            "Is_Offline":
+                1 if mode in [
+                    "offline",
+                    "online & offline",
+                ] else 0,
+        }
+
+        rows.append(row)
+
+    return pd.DataFrame(rows)
 
 
 def _validate_user_profile(user_profile: dict) -> None:
     missing = [col for col in feature_cols if col not in user_profile]
+
     if missing:
         raise ValueError(f"Missing user_profile keys: {missing}")
 
 
-def get_top_n_recommendations(user_profile: dict, n: int = 5) -> list[dict]:
-    """
-    Args:
-        user_profile: dict with keys matching feature_cols (raw/unscaled values)
-        n: number of top recommendations to return
-    Returns:
-        list of dicts with keys: Judul, Jenjang, Penyelenggara, Biaya_Rata_Rata, score
-    """
-    _validate_user_profile(user_profile)
-    model, scaler, event_features = _load_artifacts()
 
-    n = max(1, min(int(n), len(competitions_df)))
-    user_raw = pd.DataFrame([{col: user_profile[col] for col in feature_cols}])
+def get_top_n_recommendations(user_profile: dict, competitions: list[dict],n: int = 5) -> list[dict]:
+
+    _validate_user_profile(user_profile)
+
+    if not competitions: return []
+
+    competitions_df = pd.DataFrame(competitions)
+
+    feature_df = convert_competitions_to_df(competitions)
+
+    model, scaler = _load_artifacts()
+
+    event_features = scaler.transform(
+        feature_df[feature_cols]
+    ).astype(np.float32)
+
+    n = max(1, min(int(n),len(competitions_df)))
+
+    user_raw = pd.DataFrame([
+        {
+            col: user_profile[col]
+            for col in feature_cols
+        }
+    ])
+
     user_features = scaler.transform(user_raw).astype(np.float32)
-    user_features = np.repeat(user_features, len(event_features), axis=0)
+
+    user_features = np.repeat(user_features,len(event_features),axis=0)
 
     scores = model.predict([user_features, event_features], verbose=0).reshape(-1)
+
     top_indices = np.argsort(scores)[::-1][:n]
 
     recommendations = []
+
     for idx in top_indices:
-        item = competitions_df.iloc[int(idx)][OUTPUT_COLS].to_dict()
-        item["Biaya_Rata_Rata"] = float(item["Biaya_Rata_Rata"])
+        raw_item = competitions_df.iloc[int(idx)].to_dict()
+        item = {key: raw_item.get(key)for key in OUTPUT_COLS}
+        item["registrationFee"] = float(item.get("registrationFee", 0))
         item["score"] = float(scores[int(idx)])
+
         recommendations.append(item)
 
     return recommendations
-
-
-if __name__ == "__main__":
-    tech_mahasiswa_online = {
-        "Biaya_Rata_Rata": 0,
-        "Domain_Akademik": 0,
-        "Domain_Bisnis_Karir": 1,
-        "Domain_Olahraga_E-Sport": 0,
-        "Domain_Seni_Kreatif": 0,
-        "Domain_Teknologi": 1,
-        "Domain_Umum_Lainnya": 0,
-        "Jenjang_Encoded": 4,
-        "Is_Online": 1,
-        "Is_Offline": 0,
-    }
-    results = get_top_n_recommendations(tech_mahasiswa_online, n=5)
-    for result in results:
-        print(result)

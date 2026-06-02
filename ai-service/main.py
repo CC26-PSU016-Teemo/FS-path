@@ -12,7 +12,8 @@ from inference import feature_cols, get_top_n_recommendations
 
 class RecommendationRequest(BaseModel):
     user_profile: dict[str, Any]
-    n: int = Field(default=5, ge=1)
+    competitions: list[dict]
+    n: int = 5
 
 
 app = FastAPI(title="Teemo Recommendation API")
@@ -40,6 +41,7 @@ def recommend(payload: RecommendationRequest) -> dict[str, list[dict]]:
     return {
         "recommendations": get_top_n_recommendations(
             user_profile=payload.user_profile,
+            competitions=payload.competitions,
             n=payload.n,
         )
     }
