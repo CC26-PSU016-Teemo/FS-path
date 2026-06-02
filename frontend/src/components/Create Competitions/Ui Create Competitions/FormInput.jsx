@@ -37,8 +37,8 @@ export default function FormInput({
           px-4 py-3
           outline-none
           transition
-          focus:border-green-500
-          focus:ring-2 focus:ring-green-500/20
+          focus:ring-blue-200
+          focus:ring-2 
           disabled:cursor-not-allowed
           disabled:bg-gray-100
           disabled:text-gray-500

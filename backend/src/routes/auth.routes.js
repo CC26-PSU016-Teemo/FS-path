@@ -1,12 +1,15 @@
 import { Router } from 'express'
-import { registerUser, loginUser, getCurrentUser, addSkill, removeSkill, addExperience, updateBio, updateProfile, updateProfilePicture } from '../controllers/auth.controller.js'
+import { registerUser, loginUser, getCurrentUser, addSkill, removeSkill, addExperience, 
+        updateBio, updateProfile, updateProfilePicture, getAllUsersAdmin, suspendUser, restoreUser, savePreferences } from '../controllers/auth.controller.js'
 import { authMiddleware } from '../middleware/auth.middleware.js'
+import { adminOnly } from '../middleware/admin.middleware.js'
 import { upload } from "../middleware/upload.middleware.js"
 const router = Router();
 
 // Daftar route autentikasi di sini
 router.post('/register', registerUser);
 router.post('/login', loginUser);
+router.patch("/preferences", authMiddleware, savePreferences)
 router.post("/experiences", authMiddleware, addExperience);
 router.post("/skills", authMiddleware, addSkill);
 router.delete("/skills", authMiddleware, removeSkill);
@@ -14,6 +17,34 @@ router.patch("/bio", authMiddleware, updateBio);
 router.patch("/profile", authMiddleware, updateProfile)
 router.patch("/profile-picture", authMiddleware, upload.single("avatar"), updateProfilePicture)
 router.get("/me", authMiddleware, getCurrentUser);
+router.get(
+    '/admin/all',
+    authMiddleware,
+    adminOnly,
+    getAllUsersAdmin
+)
+
+// router.patch(
+//     '/toggle-role/:id',
+//     authMiddleware,
+//     adminOnly,
+//     toggleUserRole
+// )
+
+
+router.patch(
+    '/suspend/:id',
+    authMiddleware,
+    adminOnly,
+    suspendUser
+)
+
+router.patch(
+    '/restore/:id',
+    authMiddleware,
+    adminOnly,
+    restoreUser
+)
 
 export default router;
 

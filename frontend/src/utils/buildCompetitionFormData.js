@@ -127,6 +127,16 @@ export default function buildCompetitionFormData(formData) {
   )
 
   formDataToSend.append(
+    "academicLevel",
+    formData.academicLevel
+  );
+
+  formDataToSend.append(
+    "competitionMode",
+    formData.competitionMode
+  );
+
+  formDataToSend.append(
     "organizerWebsite",
     formData.organizerWebsite
   )

@@ -4,6 +4,9 @@ import competitionRoutes from './competition.routes.js'
 import feed from './feed.routes.js'
 import team from './team.routes.js'
 import teamRequest from './teamRequest.routes.js'
+import adminRoutes from './admin.routes.js'
+import teamMessageRoutes from './teamMessage.js'
+
 const router = Router()
 
 router.use('/auth', authRoutes);
@@ -11,6 +14,8 @@ router.use('/competitions', competitionRoutes);
 router.use('/feed', feed);
 router.use('/team', team);
 router.use('/team-request', teamRequest);
+router.use('/admin', adminRoutes);
+router.use('/team-message', teamMessageRoutes);
 
 /**
  * GET /api/ping

@@ -19,9 +19,26 @@ export const registerUser = async (req, res) => {
       password: hashedPassword,
     })
 
+    const token = jwt.sign(
+      {
+        id: user._id,
+        email: user.email,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "7d",
+      }
+    )
+
     res.status(201).json({
       message: 'Register success',
-      user,
+      token,
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        systemRole: user.systemRole || 'user',
+      },
     })
 
   } catch (error) {
@@ -76,6 +93,14 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    if (user.isDeleted) {
+
+      return res.status(403).json({
+        message: 'Account suspended',
+      })
+
+    }
+
     // =========================
     // JWT
     // =========================
@@ -84,6 +109,7 @@ export const loginUser = async (req, res) => {
       {
         id: user._id,
         email: user.email,
+        systemRole: user.systemRole,
       },
 
       process.env.JWT_SECRET,
@@ -104,6 +130,7 @@ export const loginUser = async (req, res) => {
         id: user._id,
         fullName: user.fullName,
         email: user.email,
+        systemRole: user.systemRole,
       },
     });
 
@@ -349,7 +376,7 @@ export const updateProfile =
 
   };
 
-  export const updateProfilePicture =
+export const updateProfilePicture =
   async (req, res) => {
 
     try {
@@ -410,3 +437,147 @@ export const updateProfile =
     }
 
   };
+
+// =============
+// Get All User by Admin
+// =============
+
+export const getAllUsersAdmin =
+  async (_req, res) => {
+
+    try {
+
+      const users =
+        await User.find()
+          .select('-password')
+
+      res.status(200).json({
+        users,
+      })
+
+    } catch (error) {
+
+      res.status(500).json({
+        message: error.message,
+      })
+
+    }
+
+  }
+
+// =====================
+// Toggle Delete / suspend User
+// =====================
+
+export const suspendUser =
+  async (req, res) => {
+
+    try {
+
+      const user =
+        await User.findByIdAndUpdate(
+          req.params.id,
+          {
+            isDeleted: true,
+          },
+          {
+            new: true,
+          }
+        )
+
+      if (!user) {
+
+        return res.status(404).json({
+          message: 'User not found',
+        })
+
+      }
+
+      res.status(200).json({
+        message: 'User suspended',
+      })
+
+    } catch (error) {
+
+      res.status(500).json({
+        message: error.message,
+      })
+
+    }
+
+  }
+
+// =====================
+// Restore User
+// =====================
+export const restoreUser =
+async (req, res) => {
+  
+  try {
+    
+    const user =
+    await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        isDeleted: false,
+      },
+      {
+        new: true,
+      }
+    )
+    
+    if (!user) {
+      
+      return res.status(404).json({
+        message: 'User not found',
+      })
+      
+    }
+    
+    res.status(200).json({
+      message: 'User restored',
+    })
+    
+    } catch (error) {
+      
+      res.status(500).json({
+        message: error.message,
+      })
+      
+    }
+  }
+  
+  // =====================
+  // Save Prefrences
+  // =====================
+  
+  export const savePreferences =
+  async (req, res) => {
+
+    try {
+
+      const user =
+        await User.findByIdAndUpdate(
+          req.user.id,
+          {
+            preferences:
+              req.body.preferences,
+          },
+          {
+            new: true,
+          }
+        )
+
+      res.status(200).json({
+        user,
+      })
+
+    } catch (error) {
+
+      res.status(500).json({
+        message: error.message,
+      })
+
+    }
+
+  }

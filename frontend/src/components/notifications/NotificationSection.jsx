@@ -18,8 +18,9 @@ export default function NotificationSection({
 
   return (
 
-    <div className="absolute right-0 mt-2 w-[380px] bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden z-50">
-
+<div className=" fixed md:absolute top-16 md:top-auto right-1/2 md:right-0 translate-x-1/2 md:translate-x-0 md:mt-2 w-[95vw] sm:w-[380px] max-h-[75vh] bg-white border border-gray-200 rounded-2xl shadow-2xl overflow-hidden z-50
+  "
+>
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
 
@@ -42,7 +43,7 @@ export default function NotificationSection({
       </div>
 
       {/* Notifications */}
-      <div className="max-h-[400px] overflow-y-auto">
+      <div className="max-h-[70vh] overflow-y-auto">
 
         {requests.length > 0 ? (
 
@@ -72,7 +73,7 @@ export default function NotificationSection({
 
           <div className="p-6 text-center text-sm text-gray-500">
 
-            Belum ada Notfikasi
+            Belum ada Notifikasi
 
           </div>
 

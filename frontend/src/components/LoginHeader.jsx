@@ -7,8 +7,8 @@ function LoginHeader() {
         <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-2 rounded-lg">
           <Trophy className="text-white w-5 h-5" />
         </div>
-        <span className="text-lg font-semibold text-purple-600">
-          CompeteHub
+        <span className="text-lg font-bold text-purple-600">
+          TEEMO
         </span>
       </div>
 
@@ -19,5 +19,6 @@ function LoginHeader() {
     </div>
   );
 }
+
 
 export default LoginHeader;

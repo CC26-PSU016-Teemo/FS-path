@@ -6,71 +6,91 @@
 
 @layer base {
   :root {
-    --background: #f7f7f7;
-    --foreground: #000000;
-    
+    /* ========================= */
+    /* Core Colors */
+    /* ========================= */
+
+    --background: #f3f6fc;
+    --foreground: #0f172a;
+
     --card: #ffffff;
-    --card-foreground: #000000;
-    
+    --card-foreground: #0f172a;
+
     --popover: #ffffff;
-    --popover-foreground: #000000;
-    
-    --primary: #7c3aed;
+    --popover-foreground: #0f172a;
+
+    /* ========================= */
+    /* Brand Colors */
+    /* ========================= */
+
+    --primary: #6366f1;
     --primary-foreground: #ffffff;
-    
-    --secondary: #f1f5f9;
-    --secondary-foreground: #1e293b;
-    
+
+    --secondary: #eef2ff;
+    --secondary-foreground: #312e81;
+
+    --accent: #f5f7ff;
+    --accent-foreground: #1e293b;
+
     --muted: #f8fafc;
     --muted-foreground: #64748b;
-    
-    --accent: #f1f5f9;
-    --accent-foreground: #1e293b;
-    
+
     --destructive: #ef4444;
     --destructive-foreground: #ffffff;
-    
-    --border: #e2e8f0;
-    --input: #e2e8f0;
-    --ring: #7c3aed;
-    
-    --radius: 0.75rem;
 
-    /* Legacy variables mapping */
+    /* ========================= */
+    /* Borders */
+    /* ========================= */
+
+    --border: #e5e7eb;
+    --input: #e5e7eb;
+    --ring: #818cf8;
+
+    --radius: 0.85rem;
+
+    /* ========================= */
+    /* Legacy Mapping */
+    /* ========================= */
+
     --text-primary: var(--foreground);
     --text-secondary: var(--muted-foreground);
+
     --bg-secondary: var(--secondary);
-    --border-color: var(--border);
-    --primary-color: var(--primary);
     --bg-color: var(--background);
+
+    --border-color: var(--border);
+
+    --primary-color: var(--primary);
+
     --text-light: var(--muted-foreground);
+
   }
 
   [data-theme="dark"] {
     --background: #020617;
     --foreground: #f8fafc;
-    
+
     --card: #0f172a;
     --card-foreground: #f8fafc;
-    
+
     --popover: #020617;
     --popover-foreground: #f8fafc;
-    
+
     --primary: #8b5cf6;
     --primary-foreground: #ffffff;
-    
+
     --secondary: #1e293b;
     --secondary-foreground: #f8fafc;
-    
+
     --muted: #1e293b;
     --muted-foreground: #94a3b8;
-    
+
     --accent: #1e293b;
     --accent-foreground: #f8fafc;
-    
+
     --destructive: #7f1d1d;
     --destructive-foreground: #f8fafc;
-    
+
     --border: #1e293b;
     --input: #1e293b;
     --ring: #8b5cf6;
@@ -90,10 +110,12 @@
   * {
     @apply border-[--border];
   }
+
   body {
     @apply bg-[--background] text-[--foreground] antialiased;
     font-family: 'Inter', sans-serif;
   }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Outfit', sans-serif;
     @apply font-bold tracking-tight;
@@ -102,25 +124,39 @@
 
 @layer components {
   .glass-card {
-    @apply bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-white/20 dark:border-slate-800/20 shadow-xl;
+    @apply backdrop-blur-md shadow-xl;
+
+    background: rgba(255, 255, 255, 0.72);
+
+    border: 1px solid rgba(255, 255, 255, 0.7);
+
+    box-shadow:
+      0 10px 30px rgba(15, 23, 42, 0.06);
   }
-  
+
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-xl bg-[--primary] px-8 py-3 text-sm font-semibold text-[--primary-foreground] transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-purple-500/20;
   }
-  
+
   .btn-secondary {
     @apply inline-flex items-center justify-center rounded-xl bg-[--secondary] px-8 py-3 text-sm font-semibold text-[--secondary-foreground] transition-all hover:bg-slate-200 dark:hover:bg-slate-800 active:scale-95 border border-[--border];
   }
 }
 
 @keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
 }
 
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
-

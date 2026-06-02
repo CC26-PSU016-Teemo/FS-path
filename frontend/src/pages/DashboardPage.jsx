@@ -1,7 +1,7 @@
 import DashboardHeader from "../components/DashboardHeader";
 import StatsSection from "../components/StatsSection";
 import ActivitySection from "../components/ActivitySection";
-import RecommendationSection from "../components/RecommendationSection";
+// import RecommendationSection from "../components/RecommendationSection";
 import Navbar from "../components/Navbar";
 
 export default function DashboardPage() {
@@ -15,7 +15,7 @@ export default function DashboardPage() {
           <ActivitySection />
         </div>
         <div className="flex-1 min-w-0 lg:basis-1/3">
-          <RecommendationSection />
+          {/* <RecommendationSection /> */}
         </div>
       </div>
     </>
