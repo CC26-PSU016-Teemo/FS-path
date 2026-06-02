@@ -507,7 +507,7 @@ export const getRecommendations =
 
       const response =
         await fetch(
-          "http://localhost:8000/recommend",
+          `${process.env.AI_SERVICE_URL}/recommend`,
           {
 
             method: "POST",
